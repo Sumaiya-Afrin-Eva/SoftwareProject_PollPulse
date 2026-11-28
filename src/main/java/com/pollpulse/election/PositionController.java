@@ -30,9 +30,10 @@ public class PositionController {
     @PostMapping("/elections/{electionId}/positions")
     @PreAuthorize("hasAnyRole('ADMIN', 'COMMISSIONER')")
     public ResponseEntity<PositionResponse> create(
+            Authentication authentication,
             @PathVariable Long electionId,
             @Valid @RequestBody PositionRequest request) {
-        PositionResponse created = positionService.create(electionId, request);
+        PositionResponse created = positionService.create(electionId, request, authentication.getName());
         return ResponseEntity.created(URI.create("/api/positions/" + created.id())).body(created);
     }
 
@@ -44,14 +45,17 @@ public class PositionController {
 
     @PutMapping("/positions/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'COMMISSIONER')")
-    public PositionResponse update(@PathVariable Long id, @Valid @RequestBody PositionRequest request) {
-        return positionService.update(id, request);
+    public PositionResponse update(
+            Authentication authentication,
+            @PathVariable Long id,
+            @Valid @RequestBody PositionRequest request) {
+        return positionService.update(id, request, authentication.getName());
     }
 
     @DeleteMapping("/positions/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'COMMISSIONER')")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        positionService.delete(id);
+    public ResponseEntity<Void> delete(Authentication authentication, @PathVariable Long id) {
+        positionService.delete(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 
