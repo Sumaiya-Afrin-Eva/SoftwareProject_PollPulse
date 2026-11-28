@@ -10,8 +10,10 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.candidate.CandidateRepository;
 import com.pollpulse.exception.ConflictException;
+import com.pollpulse.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +25,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 @ExtendWith(MockitoExtension.class)
 class PositionServiceTest {
 
+    private static final String EMAIL = "commissioner@pollpulse.test";
     private static final LocalDateTime START = LocalDateTime.of(2030, 1, 10, 9, 0);
 
     @Mock(mockMaker = MockMakers.SUBCLASS)
@@ -34,11 +37,18 @@ class PositionServiceTest {
     @Mock(mockMaker = MockMakers.SUBCLASS)
     private CandidateRepository candidateRepository;
 
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private UserRepository userRepository;
+
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private AuditService auditService;
+
     private PositionService positionService;
 
     @BeforeEach
     void setUp() {
-        positionService = new PositionService(positionRepository, electionRepository, candidateRepository);
+        positionService = new PositionService(
+                positionRepository, electionRepository, candidateRepository, userRepository, auditService);
     }
 
     @Test
@@ -47,7 +57,7 @@ class PositionServiceTest {
         when(positionRepository.existsByElectionIdAndTitleIgnoreCase(1L, "President")).thenReturn(true);
 
         assertThrows(ConflictException.class,
-                () -> positionService.create(1L, new PositionRequest("  President ", 1)));
+                () -> positionService.create(1L, new PositionRequest("  President ", 1), EMAIL));
         verify(positionRepository, never()).save(any());
     }
 
@@ -57,7 +67,7 @@ class PositionServiceTest {
         when(positionRepository.findById(7L)).thenReturn(Optional.of(position));
 
         assertThrows(ConflictException.class,
-                () -> positionService.update(7L, new PositionRequest("Finance Secretary", 2)));
+                () -> positionService.update(7L, new PositionRequest("Finance Secretary", 2), EMAIL));
         assertEquals("Treasurer", position.getTitle());
         assertEquals(1, position.getMaxWinners());
     }

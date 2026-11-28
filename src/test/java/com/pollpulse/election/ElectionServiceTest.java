@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.candidate.CandidateRepository;
 import com.pollpulse.exception.BadRequestException;
 import com.pollpulse.exception.ConflictException;
@@ -39,12 +40,15 @@ class ElectionServiceTest {
     @Mock(mockMaker = MockMakers.SUBCLASS)
     private UserRepository userRepository;
 
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private AuditService auditService;
+
     private ElectionService electionService;
 
     @BeforeEach
     void setUp() {
         electionService = new ElectionService(
-                electionRepository, positionRepository, candidateRepository, userRepository);
+                electionRepository, positionRepository, candidateRepository, userRepository, auditService);
     }
 
     @Test
