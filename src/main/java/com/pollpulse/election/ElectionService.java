@@ -1,0 +1,147 @@
+package com.pollpulse.election;
+
+import java.time.LocalDateTime;
+import java.util.EnumSet;
+import java.util.List;
+
+import com.pollpulse.candidate.CandidateRepository;
+import com.pollpulse.exception.BadRequestException;
+import com.pollpulse.exception.ConflictException;
+import com.pollpulse.exception.PageResponse;
+import com.pollpulse.exception.ResourceNotFoundException;
+import com.pollpulse.user.User;
+import com.pollpulse.user.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class ElectionService {
+
+    /** Statuses that voters and candidates may see; DRAFT is for managers only. */
+    private static final EnumSet<ElectionStatus> PUBLIC_STATUSES =
+            EnumSet.complementOf(EnumSet.of(ElectionStatus.DRAFT));
+
+    private final ElectionRepository electionRepository;
+    private final PositionRepository positionRepository;
+    private final CandidateRepository candidateRepository;
+    private final UserRepository userRepository;
+
+    public ElectionService(
+            ElectionRepository electionRepository,
+            PositionRepository positionRepository,
+            CandidateRepository candidateRepository,
+            UserRepository userRepository) {
+        this.electionRepository = electionRepository;
+        this.positionRepository = positionRepository;
+        this.candidateRepository = candidateRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Transactional
+    public ElectionResponse create(String email, ElectionRequest request, LocalDateTime now) {
+        validateTimes(request, now);
+        User creator = userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Election election = new Election(
+                request.title().trim(),
+                request.description(),
+                request.startTime(),
+                request.endTime(),
+                creator);
+        applyDetails(election, request);
+        return ElectionResponse.from(electionRepository.save(election), 0);
+    }
+
+    /**
+     * {@code email} identifies the acting manager; it is kept in the signature so the
+     * audit feature can record who made the change.
+     */
+    @Transactional
+    public ElectionResponse update(Long id, ElectionRequest request, String email, LocalDateTime now) {
+        Election election = findElection(id);
+        ensureDraft(election);
+        validateTimes(request, now);
+
+        election.setTitle(request.title().trim());
+        election.setDescription(request.description());
+        election.setStartTime(request.startTime());
+        election.setEndTime(request.endTime());
+        applyDetails(election, request);
+        return toResponse(election);
+    }
+
+    @Transactional
+    public void delete(Long id, String email) {
+        Election election = findElection(id);
+        ensureDraft(election);
+
+        List<Position> positions = positionRepository.findByElectionId(id);
+        positions.forEach(position ->
+                candidateRepository.deleteAll(candidateRepository.findByPositionId(position.getId())));
+        positionRepository.deleteAll(positions);
+        electionRepository.delete(election);
+    }
+
+    @Transactional(readOnly = true)
+    public ElectionResponse get(Long id, boolean canManage) {
+        Election election = findElection(id);
+        if (election.getStatus() == ElectionStatus.DRAFT && !canManage) {
+            // Drafts are reported as missing so voters cannot discover them.
+            throw new ResourceNotFoundException("Election not found");
+        }
+        return toResponse(election);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<ElectionResponse> list(ElectionStatus status, Pageable pageable, boolean canManage) {
+        Page<Election> page;
+        if (status == ElectionStatus.DRAFT && !canManage) {
+            page = Page.empty(pageable);
+        } else if (status != null) {
+            page = electionRepository.findByStatus(status, pageable);
+        } else if (canManage) {
+            page = electionRepository.findAll(pageable);
+        } else {
+            page = electionRepository.findByStatusIn(PUBLIC_STATUSES, pageable);
+        }
+        return PageResponse.from(page.map(this::toResponse));
+    }
+
+    private Election findElection(Long id) {
+        return electionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Election not found"));
+    }
+
+    private static void ensureDraft(Election election) {
+        if (election.getStatus() != ElectionStatus.DRAFT) {
+            throw new ConflictException("Only draft elections can be changed");
+        }
+    }
+
+    private static void validateTimes(ElectionRequest request, LocalDateTime now) {
+        if (!request.startTime().isAfter(now)) {
+            throw new BadRequestException("Start time must be in the future");
+        }
+        if (!request.endTime().isAfter(request.startTime())) {
+            throw new BadRequestException("End time must be after start time");
+        }
+    }
+
+    private static void applyDetails(Election election, ElectionRequest request) {
+        election.setBallotType(request.ballotTypeOrDefault());
+        election.setEligibleDepartment(blankToNull(request.eligibleDepartment()));
+        election.setEligibleBatch(blankToNull(request.eligibleBatch()));
+        election.setEligibleHall(blankToNull(request.eligibleHall()));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private ElectionResponse toResponse(Election election) {
+        return ElectionResponse.from(election, positionRepository.countByElectionId(election.getId()));
+    }
+}
