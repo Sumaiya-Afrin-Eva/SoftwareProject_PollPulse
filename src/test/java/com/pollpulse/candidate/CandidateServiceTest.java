@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import com.pollpulse.election.Election;
+import com.pollpulse.election.ElectionRepository;
 import com.pollpulse.election.ElectionStatus;
 import com.pollpulse.election.EligibilityService;
 import com.pollpulse.election.Position;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.MockMakers;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,6 +49,12 @@ class CandidateServiceTest {
     @Mock(mockMaker = MockMakers.SUBCLASS)
     private RoleRepository roleRepository;
 
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private ElectionRepository electionRepository;
+
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private ApplicationEventPublisher eventPublisher;
+
     private CandidateService candidateService;
     private User owner;
     private User other;
@@ -54,7 +62,8 @@ class CandidateServiceTest {
     @BeforeEach
     void setUp() {
         candidateService = new CandidateService(
-                candidateRepository, positionRepository, userRepository, roleRepository, new EligibilityService());
+                candidateRepository, positionRepository, electionRepository, userRepository, roleRepository,
+                new EligibilityService(), eventPublisher);
         owner = newUser(1L, OWNER_EMAIL);
         other = newUser(2L, OTHER_EMAIL);
     }
