@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.pollpulse.candidate.CandidateRepository;
+import com.pollpulse.election.state.ElectionStateFactory;
 import com.pollpulse.exception.BadRequestException;
 import com.pollpulse.exception.ConflictException;
 import com.pollpulse.exception.PageResponse;
@@ -62,7 +63,7 @@ public class ElectionService {
     @Transactional
     public ElectionResponse update(Long id, ElectionRequest request, String email, LocalDateTime now) {
         Election election = findElection(id);
-        ensureDraft(election);
+        ensureEditable(election);
         validateTimes(request, now);
 
         election.setTitle(request.title().trim());
@@ -76,7 +77,7 @@ public class ElectionService {
     @Transactional
     public void delete(Long id, String email) {
         Election election = findElection(id);
-        ensureDraft(election);
+        ensureEditable(election);
 
         List<Position> positions = positionRepository.findByElectionId(id);
         positions.forEach(position ->
@@ -115,8 +116,8 @@ public class ElectionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Election not found"));
     }
 
-    private static void ensureDraft(Election election) {
-        if (election.getStatus() != ElectionStatus.DRAFT) {
+    private static void ensureEditable(Election election) {
+        if (!ElectionStateFactory.forStatus(election.getStatus()).canEdit()) {
             throw new ConflictException("Only draft elections can be changed");
         }
     }
