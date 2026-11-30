@@ -6,19 +6,25 @@ import java.util.List;
 import java.util.Set;
 
 import com.pollpulse.election.Election;
+import com.pollpulse.election.ElectionRepository;
 import com.pollpulse.election.ElectionStatus;
 import com.pollpulse.election.EligibilityService;
 import com.pollpulse.election.Position;
 import com.pollpulse.election.PositionRepository;
 import com.pollpulse.election.state.ElectionStateFactory;
+import com.pollpulse.exception.BadRequestException;
 import com.pollpulse.exception.ConflictException;
 import com.pollpulse.exception.ForbiddenOperationException;
+import com.pollpulse.exception.PageResponse;
 import com.pollpulse.exception.ResourceNotFoundException;
+import com.pollpulse.notification.CandidateReviewedEvent;
 import com.pollpulse.user.Role;
 import com.pollpulse.user.RoleName;
 import com.pollpulse.user.RoleRepository;
 import com.pollpulse.user.User;
 import com.pollpulse.user.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,21 +33,27 @@ public class CandidateService {
 
     private final CandidateRepository candidateRepository;
     private final PositionRepository positionRepository;
+    private final ElectionRepository electionRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final EligibilityService eligibilityService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public CandidateService(
             CandidateRepository candidateRepository,
             PositionRepository positionRepository,
+            ElectionRepository electionRepository,
             UserRepository userRepository,
             RoleRepository roleRepository,
-            EligibilityService eligibilityService) {
+            EligibilityService eligibilityService,
+            ApplicationEventPublisher eventPublisher) {
         this.candidateRepository = candidateRepository;
         this.positionRepository = positionRepository;
+        this.electionRepository = electionRepository;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.eligibilityService = eligibilityService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -99,6 +111,45 @@ public class CandidateService {
                 .sorted(Comparator.comparing(Candidate::getId))
                 .map(CandidateResponse::from)
                 .toList();
+    }
+
+    /**
+     * Approves or rejects a pending nomination and tells the candidate through a
+     * {@link CandidateReviewedEvent}. {@code actorEmail} is kept for the audit feature.
+     */
+    @Transactional
+    public CandidateResponse review(String actorEmail, Long id, ReviewRequest request) {
+        CandidateStatus decision = request.status();
+        if (decision != CandidateStatus.APPROVED && decision != CandidateStatus.REJECTED) {
+            throw new BadRequestException("Status must be APPROVED or REJECTED");
+        }
+        String remarks = request.remarks() == null || request.remarks().isBlank() ? null : request.remarks().trim();
+        if (decision == CandidateStatus.REJECTED && remarks == null) {
+            throw new BadRequestException("Remarks are required when rejecting a candidate");
+        }
+
+        Candidate candidate = candidateRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Candidate not found"));
+        if (candidate.getStatus() != CandidateStatus.PENDING) {
+            throw new ConflictException("Only pending candidates can be reviewed");
+        }
+
+        candidate.setStatus(decision);
+        candidate.setRemarks(remarks);
+        candidateRepository.save(candidate);
+        eventPublisher.publishEvent(new CandidateReviewedEvent(
+                candidate.getId(), candidate.getUser().getId(), decision, remarks));
+        return CandidateResponse.from(candidate);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<CandidateResponse> reviewQueue(Long electionId, CandidateStatus status, Pageable pageable) {
+        if (!electionRepository.existsById(electionId)) {
+            throw new ResourceNotFoundException("Election not found");
+        }
+        return PageResponse.from(candidateRepository
+                .findByPositionElectionIdAndStatus(electionId, status, pageable)
+                .map(CandidateResponse::from));
     }
 
     @Transactional(readOnly = true)
