@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.election.Election;
 import com.pollpulse.election.ElectionRepository;
 import com.pollpulse.election.ElectionStatus;
@@ -55,6 +56,9 @@ class CandidateServiceTest {
     @Mock(mockMaker = MockMakers.SUBCLASS)
     private ApplicationEventPublisher eventPublisher;
 
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private AuditService auditService;
+
     private CandidateService candidateService;
     private User owner;
     private User other;
@@ -63,7 +67,7 @@ class CandidateServiceTest {
     void setUp() {
         candidateService = new CandidateService(
                 candidateRepository, positionRepository, electionRepository, userRepository, roleRepository,
-                new EligibilityService(), eventPublisher);
+                new EligibilityService(), eventPublisher, auditService);
         owner = newUser(1L, OWNER_EMAIL);
         other = newUser(2L, OTHER_EMAIL);
     }

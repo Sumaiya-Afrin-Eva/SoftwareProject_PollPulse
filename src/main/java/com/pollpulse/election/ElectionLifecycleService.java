@@ -3,11 +3,15 @@ package com.pollpulse.election;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.pollpulse.audit.AuditAction;
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.election.state.ElectionStateFactory;
 import com.pollpulse.exception.ConflictException;
 import com.pollpulse.exception.ResourceNotFoundException;
 import com.pollpulse.notification.ElectionStatusChangedEvent;
 import com.pollpulse.notification.ResultsPublishedEvent;
+import com.pollpulse.user.User;
+import com.pollpulse.user.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -22,26 +26,32 @@ public class ElectionLifecycleService {
 
     private final ElectionRepository electionRepository;
     private final PositionRepository positionRepository;
+    private final UserRepository userRepository;
     private final List<ElectionPublishGuard> publishGuards;
     private final ApplicationEventPublisher eventPublisher;
     private final TransactionOperations transactionOperations;
+    private final AuditService auditService;
 
     public ElectionLifecycleService(
             ElectionRepository electionRepository,
             PositionRepository positionRepository,
+            UserRepository userRepository,
             List<ElectionPublishGuard> publishGuards,
             ApplicationEventPublisher eventPublisher,
-            TransactionOperations transactionOperations) {
+            TransactionOperations transactionOperations,
+            AuditService auditService) {
         this.electionRepository = electionRepository;
         this.positionRepository = positionRepository;
+        this.userRepository = userRepository;
         this.publishGuards = publishGuards;
         this.eventPublisher = eventPublisher;
         this.transactionOperations = transactionOperations;
+        this.auditService = auditService;
     }
 
     /**
      * Moves an election to {@code newStatus}. {@code actorEmail} is null when the
-     * scheduler makes the change; it is kept for the audit feature.
+     * scheduler makes the change, and the audit record then has no actor.
      */
     @Transactional
     public void changeStatus(Long electionId, ElectionStatus newStatus, String actorEmail) {
@@ -59,6 +69,8 @@ public class ElectionLifecycleService {
 
         election.setStatus(newStatus);
         electionRepository.save(election);
+        auditService.log(findActor(actorEmail), AuditAction.ELECTION_STATUS_CHANGED, "Election", electionId,
+                oldStatus + " -> " + newStatus);
         eventPublisher.publishEvent(new ElectionStatusChangedEvent(electionId, oldStatus, newStatus));
         if (newStatus == ElectionStatus.PUBLISHED) {
             eventPublisher.publishEvent(new ResultsPublishedEvent(electionId));
@@ -75,6 +87,14 @@ public class ElectionLifecycleService {
                 .forEach(election -> advance(election.getId(), ElectionStatus.OPEN));
         electionRepository.findByStatusAndEndTimeLessThanEqual(ElectionStatus.OPEN, now)
                 .forEach(election -> advance(election.getId(), ElectionStatus.CLOSED));
+    }
+
+    private User findActor(String actorEmail) {
+        if (actorEmail == null) {
+            return null;
+        }
+        return userRepository.findByEmailIgnoreCase(actorEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     private void advance(Long electionId, ElectionStatus newStatus) {

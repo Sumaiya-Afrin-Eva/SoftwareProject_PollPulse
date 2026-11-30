@@ -3,31 +3,43 @@ package com.pollpulse.election;
 import java.util.Comparator;
 import java.util.List;
 
+import com.pollpulse.audit.AuditAction;
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.candidate.CandidateRepository;
 import com.pollpulse.election.state.ElectionStateFactory;
 import com.pollpulse.exception.ConflictException;
 import com.pollpulse.exception.ResourceNotFoundException;
+import com.pollpulse.user.User;
+import com.pollpulse.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PositionService {
 
+    private static final String ENTITY_TYPE = "Position";
+
     private final PositionRepository positionRepository;
     private final ElectionRepository electionRepository;
     private final CandidateRepository candidateRepository;
+    private final UserRepository userRepository;
+    private final AuditService auditService;
 
     public PositionService(
             PositionRepository positionRepository,
             ElectionRepository electionRepository,
-            CandidateRepository candidateRepository) {
+            CandidateRepository candidateRepository,
+            UserRepository userRepository,
+            AuditService auditService) {
         this.positionRepository = positionRepository;
         this.electionRepository = electionRepository;
         this.candidateRepository = candidateRepository;
+        this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     @Transactional
-    public PositionResponse create(Long electionId, PositionRequest request) {
+    public PositionResponse create(Long electionId, PositionRequest request, String actorEmail) {
         Election election = findElection(electionId);
         ensureEditable(election);
 
@@ -36,6 +48,8 @@ public class PositionService {
             throw new ConflictException("A position with this title already exists in the election");
         }
         Position saved = positionRepository.save(new Position(election, title, request.maxWinnersOrDefault()));
+        auditService.log(findUser(actorEmail), AuditAction.POSITION_CREATED, ENTITY_TYPE, saved.getId(),
+                "Created position " + saved.getId() + " in election " + electionId);
         return PositionResponse.from(saved, 0);
     }
 
@@ -53,7 +67,7 @@ public class PositionService {
     }
 
     @Transactional
-    public PositionResponse update(Long id, PositionRequest request) {
+    public PositionResponse update(Long id, PositionRequest request, String actorEmail) {
         Position position = findPosition(id);
         Election election = position.getElection();
         ensureEditable(election);
@@ -65,17 +79,27 @@ public class PositionService {
         }
         position.setTitle(title);
         position.setMaxWinners(request.maxWinnersOrDefault());
+        auditService.log(findUser(actorEmail), AuditAction.POSITION_UPDATED, ENTITY_TYPE, id,
+                "Updated position " + id + " in election " + election.getId());
         return toResponse(position);
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, String actorEmail) {
         Position position = findPosition(id);
+        Long electionId = position.getElection().getId();
         ensureEditable(position.getElection());
         if (candidateRepository.existsByPositionId(id)) {
             throw new ConflictException("Cannot delete a position that has candidates");
         }
         positionRepository.delete(position);
+        auditService.log(findUser(actorEmail), AuditAction.POSITION_DELETED, ENTITY_TYPE, id,
+                "Deleted position " + id + " from election " + electionId);
+    }
+
+    private User findUser(String email) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     private Election findElection(Long electionId) {

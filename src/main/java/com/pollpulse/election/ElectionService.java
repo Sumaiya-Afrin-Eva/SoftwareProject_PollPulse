@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
 
+import com.pollpulse.audit.AuditAction;
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.candidate.CandidateRepository;
 import com.pollpulse.election.state.ElectionStateFactory;
 import com.pollpulse.exception.BadRequestException;
@@ -24,27 +26,31 @@ public class ElectionService {
     private static final EnumSet<ElectionStatus> PUBLIC_STATUSES =
             EnumSet.complementOf(EnumSet.of(ElectionStatus.DRAFT));
 
+    private static final String ENTITY_TYPE = "Election";
+
     private final ElectionRepository electionRepository;
     private final PositionRepository positionRepository;
     private final CandidateRepository candidateRepository;
     private final UserRepository userRepository;
+    private final AuditService auditService;
 
     public ElectionService(
             ElectionRepository electionRepository,
             PositionRepository positionRepository,
             CandidateRepository candidateRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            AuditService auditService) {
         this.electionRepository = electionRepository;
         this.positionRepository = positionRepository;
         this.candidateRepository = candidateRepository;
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     @Transactional
     public ElectionResponse create(String email, ElectionRequest request, LocalDateTime now) {
         validateTimes(request, now);
-        User creator = userRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User creator = findUser(email);
 
         Election election = new Election(
                 request.title().trim(),
@@ -53,13 +59,12 @@ public class ElectionService {
                 request.endTime(),
                 creator);
         applyDetails(election, request);
-        return ElectionResponse.from(electionRepository.save(election), 0);
+        Election saved = electionRepository.save(election);
+        auditService.log(creator, AuditAction.ELECTION_CREATED, ENTITY_TYPE, saved.getId(),
+                "Created election " + saved.getId());
+        return ElectionResponse.from(saved, 0);
     }
 
-    /**
-     * {@code email} identifies the acting manager; it is kept in the signature so the
-     * audit feature can record who made the change.
-     */
     @Transactional
     public ElectionResponse update(Long id, ElectionRequest request, String email, LocalDateTime now) {
         Election election = findElection(id);
@@ -71,6 +76,8 @@ public class ElectionService {
         election.setStartTime(request.startTime());
         election.setEndTime(request.endTime());
         applyDetails(election, request);
+        auditService.log(findUser(email), AuditAction.ELECTION_UPDATED, ENTITY_TYPE, id,
+                "Updated election " + id);
         return toResponse(election);
     }
 
@@ -84,6 +91,8 @@ public class ElectionService {
                 candidateRepository.deleteAll(candidateRepository.findByPositionId(position.getId())));
         positionRepository.deleteAll(positions);
         electionRepository.delete(election);
+        auditService.log(findUser(email), AuditAction.ELECTION_DELETED, ENTITY_TYPE, id,
+                "Deleted election " + id + " with " + positions.size() + " positions");
     }
 
     @Transactional(readOnly = true)
@@ -109,6 +118,11 @@ public class ElectionService {
             page = electionRepository.findByStatusIn(PUBLIC_STATUSES, pageable);
         }
         return PageResponse.from(page.map(this::toResponse));
+    }
+
+    private User findUser(String email) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     private Election findElection(Long id) {

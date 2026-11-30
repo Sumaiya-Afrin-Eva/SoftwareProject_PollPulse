@@ -8,7 +8,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.pollpulse.audit.AuditAction;
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.notification.ElectionStatusChangedEvent;
+import com.pollpulse.user.User;
+import com.pollpulse.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,6 +37,12 @@ class ElectionLifecycleServiceTest {
     @Mock(mockMaker = MockMakers.SUBCLASS)
     private ApplicationEventPublisher eventPublisher;
 
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private UserRepository userRepository;
+
+    @Mock(mockMaker = MockMakers.SUBCLASS)
+    private AuditService auditService;
+
     private ElectionLifecycleService electionLifecycleService;
 
     @BeforeEach
@@ -40,21 +50,28 @@ class ElectionLifecycleServiceTest {
         electionLifecycleService = new ElectionLifecycleService(
                 electionRepository,
                 positionRepository,
+                userRepository,
                 List.of(),
                 eventPublisher,
-                TransactionOperations.withoutTransaction());
+                TransactionOperations.withoutTransaction(),
+                auditService);
     }
 
     @Test
     void shouldPublishStatusChangedEvent_whenStatusChanges() {
         Election draft = election(1L, ElectionStatus.DRAFT);
+        User commissioner = new User();
+        commissioner.setId(9L);
         when(electionRepository.findById(1L)).thenReturn(Optional.of(draft));
         when(positionRepository.countByElectionId(1L)).thenReturn(2L);
+        when(userRepository.findByEmailIgnoreCase("commissioner@pollpulse.test")).thenReturn(Optional.of(commissioner));
 
         electionLifecycleService.changeStatus(1L, ElectionStatus.SCHEDULED, "commissioner@pollpulse.test");
 
         assertEquals(ElectionStatus.SCHEDULED, draft.getStatus());
         verify(electionRepository).save(draft);
+        verify(auditService).log(commissioner, AuditAction.ELECTION_STATUS_CHANGED, "Election", 1L,
+                "DRAFT -> SCHEDULED");
         verify(eventPublisher).publishEvent(
                 new ElectionStatusChangedEvent(1L, ElectionStatus.DRAFT, ElectionStatus.SCHEDULED));
     }

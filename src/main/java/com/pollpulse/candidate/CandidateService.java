@@ -5,6 +5,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.pollpulse.audit.AuditAction;
+import com.pollpulse.audit.AuditService;
 import com.pollpulse.election.Election;
 import com.pollpulse.election.ElectionRepository;
 import com.pollpulse.election.ElectionStatus;
@@ -31,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CandidateService {
 
+    private static final String ENTITY_TYPE = "Candidate";
+
     private final CandidateRepository candidateRepository;
     private final PositionRepository positionRepository;
     private final ElectionRepository electionRepository;
@@ -38,6 +42,7 @@ public class CandidateService {
     private final RoleRepository roleRepository;
     private final EligibilityService eligibilityService;
     private final ApplicationEventPublisher eventPublisher;
+    private final AuditService auditService;
 
     public CandidateService(
             CandidateRepository candidateRepository,
@@ -46,7 +51,8 @@ public class CandidateService {
             UserRepository userRepository,
             RoleRepository roleRepository,
             EligibilityService eligibilityService,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            AuditService auditService) {
         this.candidateRepository = candidateRepository;
         this.positionRepository = positionRepository;
         this.electionRepository = electionRepository;
@@ -54,6 +60,7 @@ public class CandidateService {
         this.roleRepository = roleRepository;
         this.eligibilityService = eligibilityService;
         this.eventPublisher = eventPublisher;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -72,6 +79,8 @@ public class CandidateService {
 
         Candidate saved = candidateRepository.save(new Candidate(user, position, request.manifesto().trim()));
         grantCandidateRole(user);
+        auditService.log(user, AuditAction.CANDIDATE_APPLIED, ENTITY_TYPE, saved.getId(),
+                "Applied for position " + position.getId() + " in election " + election.getId());
         return CandidateResponse.from(saved);
     }
 
@@ -81,6 +90,9 @@ public class CandidateService {
         ensureNominationOpen(candidate.getPosition().getElection());
 
         candidate.setManifesto(request.manifesto().trim());
+        // The manifesto text itself stays out of the audit trail.
+        auditService.log(candidate.getUser(), AuditAction.CANDIDATE_UPDATED, ENTITY_TYPE, id,
+                "Updated manifesto of candidate " + id);
         return CandidateResponse.from(candidate);
     }
 
@@ -89,7 +101,10 @@ public class CandidateService {
         Candidate candidate = findOwnCandidate(email, id);
         ensureNominationOpen(candidate.getPosition().getElection());
 
+        Long positionId = candidate.getPosition().getId();
         candidateRepository.delete(candidate);
+        auditService.log(candidate.getUser(), AuditAction.CANDIDATE_WITHDRAWN, ENTITY_TYPE, id,
+                "Withdrew candidate " + id + " from position " + positionId);
     }
 
     /**
@@ -115,7 +130,7 @@ public class CandidateService {
 
     /**
      * Approves or rejects a pending nomination and tells the candidate through a
-     * {@link CandidateReviewedEvent}. {@code actorEmail} is kept for the audit feature.
+     * {@link CandidateReviewedEvent}. {@code actorEmail} is the reviewing commissioner.
      */
     @Transactional
     public CandidateResponse review(String actorEmail, Long id, ReviewRequest request) {
@@ -137,6 +152,9 @@ public class CandidateService {
         candidate.setStatus(decision);
         candidate.setRemarks(remarks);
         candidateRepository.save(candidate);
+        // Only the new status goes into the details; the remarks may mention the person.
+        auditService.log(findUser(actorEmail), AuditAction.CANDIDATE_REVIEWED, ENTITY_TYPE, id,
+                "Candidate " + id + " reviewed: " + decision);
         eventPublisher.publishEvent(new CandidateReviewedEvent(
                 candidate.getId(), candidate.getUser().getId(), decision, remarks));
         return CandidateResponse.from(candidate);
