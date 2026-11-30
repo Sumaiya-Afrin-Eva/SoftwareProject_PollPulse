@@ -1,6 +1,9 @@
 package com.pollpulse.election;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
+import com.pollpulse.election.state.ElectionStateFactory;
 
 public record ElectionResponse(
         Long id,
@@ -15,7 +18,8 @@ public record ElectionResponse(
         String eligibleHall,
         String createdByName,
         LocalDateTime createdAt,
-        long positionCount) {
+        long positionCount,
+        List<ElectionStatus> allowedNextStatuses) {
 
     public static ElectionResponse from(Election election, long positionCount) {
         return new ElectionResponse(
@@ -31,6 +35,9 @@ public record ElectionResponse(
                 election.getEligibleHall(),
                 election.getCreatedBy() == null ? null : election.getCreatedBy().getName(),
                 election.getCreatedAt(),
-                positionCount);
+                positionCount,
+                ElectionStateFactory.forStatus(election.getStatus()).allowedNext().stream()
+                        .sorted()
+                        .toList());
     }
 }
