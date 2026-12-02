@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage elections')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Election commission</p>
+            <h1 class="page-title">Manage elections</h1>
+        </div>
+        <label class="filter" for="status-filter">
+            Status
+            <select id="status-filter">
+                <option value="">All elections</option>
+                <option value="DRAFT">Draft</option>
+                <option value="SCHEDULED">Scheduled</option>
+                <option value="OPEN">Open</option>
+                <option value="CLOSED">Closed</option>
+                <option value="PUBLISHED">Published</option>
+            </select>
+        </label>
+    </div>
+
+    <section class="panel" aria-labelledby="list-heading">
+        <h2 id="list-heading">All elections</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Starts</th>
+                    <th scope="col">Ends</th>
+                    <th scope="col">Positions</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody id="election-rows"></tbody>
+            </table>
+        </div>
+        <div id="election-empty"></div>
+        <nav class="pager" aria-label="Election pages">
+            <button id="prev-page" class="button button-secondary button-small" type="button">Previous</button>
+            <span id="page-info" class="muted small"></span>
+            <button id="next-page" class="button button-secondary button-small" type="button">Next</button>
+        </nav>
+    </section>
+
+    <section class="panel" aria-labelledby="create-heading">
+        <h2 id="create-heading">Create an election</h2>
+        <div id="create-alert" class="alert alert-error page-alert" role="alert" hidden></div>
+        <form id="create-form" novalidate>
+            <div class="form-grid">
+                <div class="form-field form-field-wide">
+                    <label for="title">Title</label>
+                    <input id="title" name="title" maxlength="150" required>
+                    <span class="field-error" data-error-for="title"></span>
+                </div>
+                <div class="form-field form-field-wide">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description"></textarea>
+                </div>
+                <div class="form-field">
+                    <label for="startTime">Start time</label>
+                    <input id="startTime" name="startTime" type="datetime-local" required>
+                    <span class="field-error" data-error-for="startTime"></span>
+                </div>
+                <div class="form-field">
+                    <label for="endTime">End time</label>
+                    <input id="endTime" name="endTime" type="datetime-local" required>
+                    <span class="field-error" data-error-for="endTime"></span>
+                </div>
+                <div class="form-field">
+                    <label for="ballotType">Ballot type</label>
+                    <select id="ballotType" name="ballotType">
+                        <option value="SINGLE_CHOICE">Single choice</option>
+                        <option value="RANKED">Ranked</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="eligibleDepartment">Eligible department</label>
+                    <input id="eligibleDepartment" name="eligibleDepartment" maxlength="100"
+                           aria-describedby="eligibility-hint">
+                    <span class="field-error" data-error-for="eligibleDepartment"></span>
+                </div>
+                <div class="form-field">
+                    <label for="eligibleBatch">Eligible batch</label>
+                    <input id="eligibleBatch" name="eligibleBatch" maxlength="100" aria-describedby="eligibility-hint">
+                    <span class="field-error" data-error-for="eligibleBatch"></span>
+                </div>
+                <div class="form-field">
+                    <label for="eligibleHall">Eligible hall</label>
+                    <input id="eligibleHall" name="eligibleHall" maxlength="100" aria-describedby="eligibility-hint">
+                    <span class="field-error" data-error-for="eligibleHall"></span>
+                </div>
+            </div>
+            <p class="field-hint" id="eligibility-hint">Leave an eligibility field empty to let every student take part.</p>
+            <div class="actions">
+                <button class="button" type="submit">Create draft election</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/admin-elections.js}" defer></script>
+</body>
+</html>
