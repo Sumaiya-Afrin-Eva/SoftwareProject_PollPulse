@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My candidacies')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Your nominations</p>
+            <h1 class="page-title">My candidacies</h1>
+        </div>
+        <a class="button button-secondary" th:href="@{/elections}">Find an election</a>
+    </div>
+
+    <section class="panel">
+        <div id="candidacy-list" aria-live="polite"></div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/my-candidacies.js}" defer></script>
+</body>
+</html>
