@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Election')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main" th:attr="data-election-id=${electionId}">
+    <p><a class="small" th:href="@{/elections}">&larr; All elections</a></p>
+
+    <div id="election-content" aria-live="polite">
+        <p class="muted" role="status">Loading&hellip;</p>
+    </div>
+
+    <section id="election-sections" hidden>
+        <div class="page-header">
+            <div>
+                <p class="eyebrow" id="election-status"></p>
+                <h1 class="page-title" id="election-title"></h1>
+            </div>
+            <div class="actions" id="election-actions">
+                <a sec:authorize="hasAnyRole('ADMIN', 'COMMISSIONER')"
+                   class="button button-secondary"
+                   th:href="@{/admin/elections/{id}(id=${electionId})}">Manage</a>
+            </div>
+        </div>
+
+        <section class="panel" aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
+            <dl class="detail-grid">
+                <div>
+                    <dt>Voting window</dt>
+                    <dd id="election-window"></dd>
+                </div>
+                <div>
+                    <dt>Who can take part</dt>
+                    <dd id="election-eligibility"></dd>
+                </div>
+                <div>
+                    <dt>Ballot</dt>
+                    <dd id="election-ballot"></dd>
+                </div>
+            </dl>
+            <p class="manifesto" id="election-description"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="positions-heading">
+            <h2 id="positions-heading">Positions and approved candidates</h2>
+            <div id="position-list" aria-live="polite"></div>
+        </section>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/election-detail.js}" defer></script>
+</body>
+</html>
