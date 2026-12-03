@@ -1,0 +1,94 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+env:
+  RAILWAY_CLI_VERSION: 5.2.0
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Verify
+        run: mvn -B clean verify -Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check required secrets
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          missing=()
+          [[ -n "$RAILWAY_TOKEN" ]] || missing+=("RAILWAY_TOKEN")
+          [[ -n "$RAILWAY_PROJECT_ID" ]] || missing+=("RAILWAY_PROJECT_ID")
+          [[ -n "$RAILWAY_SERVICE_ID" ]] || missing+=("RAILWAY_SERVICE_ID")
+          [[ -n "$APP_URL" ]] || missing+=("APP_URL")
+          if ((${#missing[@]} > 0)); then
+            printf 'Missing required GitHub secret(s): %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+
+      - name: Install Railway CLI
+        run: |
+          npm install -g "@railway/cli@${RAILWAY_CLI_VERSION}"
+          railway --version
+
+      - name: Deploy to Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+        run: railway up --project "$RAILWAY_PROJECT_ID" --environment production --service "$RAILWAY_SERVICE_ID"
+
+      - name: Check application
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          app_url="${APP_URL%/}"
+          for attempt in $(seq 1 30); do
+            status_code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$app_url/login" || true)"
+            echo "Smoke check attempt ${attempt}/30: HTTP ${status_code}"
+            if [[ "$status_code" == "200" ]]; then
+              exit 0
+            fi
+            if [[ "$attempt" -lt 30 ]]; then
+              sleep 15
+            fi
+          done
+          echo "Smoke check failed: /login did not return HTTP 200 after 30 attempts." >&2
+          exit 1

@@ -37,3 +37,9 @@ for `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SPRING_PROFILES_ACTIVE`,
 `.env`. Replace all angle-bracketed placeholders before launching. The
 `.vscode` directory is gitignored, so keep local launch settings there and do
 not commit credentials.
+
+## Deployment
+
+Live app: https://<your-service>.up.railway.app
+
+See the [Railway deployment guide](docs/DEPLOYMENT.md) for setup instructions.
