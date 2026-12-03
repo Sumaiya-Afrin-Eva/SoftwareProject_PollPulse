@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apply as candidate')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main" th:attr="data-election-id=${electionId}">
+    <p><a class="small" th:href="@{/elections/{id}(id=${electionId})}">&larr; Back to the election</a></p>
+
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Nomination</p>
+            <h1 class="page-title">Apply as candidate</h1>
+            <p class="muted" id="apply-election"></p>
+        </div>
+    </div>
+
+    <div id="apply-alert" class="alert alert-error page-alert" role="alert" hidden></div>
+
+    <section class="panel">
+        <form id="apply-form" novalidate>
+            <fieldset id="apply-fields" disabled>
+                <div class="form-grid">
+                    <div class="form-field form-field-wide">
+                        <label for="positionId">Position</label>
+                        <select id="positionId" name="positionId" required>
+                            <option value="">Loading positions&hellip;</option>
+                        </select>
+                        <span class="field-error" data-error-for="positionId"></span>
+                    </div>
+                    <div class="form-field form-field-wide">
+                        <label for="manifesto">Manifesto</label>
+                        <textarea id="manifesto" name="manifesto" maxlength="2000" required
+                                  aria-describedby="manifesto-count"></textarea>
+                        <span class="field-hint" id="manifesto-count">0 / 2000 characters</span>
+                        <span class="field-error" data-error-for="manifesto"></span>
+                    </div>
+                </div>
+                <div class="actions" style="margin-top: 1.25rem">
+                    <button class="button" type="submit">Submit nomination</button>
+                    <a class="button button-secondary" th:href="@{/elections/{id}(id=${electionId})}">Cancel</a>
+                </div>
+            </fieldset>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/candidate-apply.js}" defer></script>
+</body>
+</html>

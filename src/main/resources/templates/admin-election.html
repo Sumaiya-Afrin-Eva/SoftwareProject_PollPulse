@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage election')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main" th:attr="data-election-id=${electionId}">
+    <p><a class="small" th:href="@{/admin/elections}">&larr; All elections</a></p>
+
+    <div id="page-alert" class="alert alert-error page-alert" role="alert" hidden></div>
+    <div id="page-loading"><p class="muted" role="status">Loading&hellip;</p></div>
+
+    <div id="manage-sections" hidden>
+        <div class="page-header">
+            <div>
+                <p class="eyebrow" id="election-status"></p>
+                <h1 class="page-title" id="election-title"></h1>
+            </div>
+            <nav class="actions" aria-label="Election pages">
+                <a class="button button-secondary button-small" th:href="@{/elections/{id}(id=${electionId})}">Public page</a>
+                <a class="button button-secondary button-small" th:href="@{/admin/elections/{id}/voters(id=${electionId})}">Voters</a>
+                <a class="button button-secondary button-small" th:href="@{/admin/elections/{id}/turnout(id=${electionId})}">Turnout</a>
+                <a class="button button-secondary button-small" th:href="@{/elections/{id}/results(id=${electionId})}">Results</a>
+            </nav>
+        </div>
+
+        <section class="panel" aria-labelledby="status-heading">
+            <h2 id="status-heading">Status</h2>
+            <p class="muted small" id="status-help"></p>
+            <div class="actions" id="status-actions"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
+            <p class="muted small" id="details-locked" hidden>Details can only be changed while the election is a draft.</p>
+            <form id="details-form" novalidate>
+                <fieldset id="details-fields">
+                    <div class="form-grid">
+                        <div class="form-field form-field-wide">
+                            <label for="title">Title</label>
+                            <input id="title" name="title" maxlength="150" required>
+                            <span class="field-error" data-error-for="title"></span>
+                        </div>
+                        <div class="form-field form-field-wide">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description"></textarea>
+                        </div>
+                        <div class="form-field">
+                            <label for="startTime">Start time</label>
+                            <input id="startTime" name="startTime" type="datetime-local" required>
+                            <span class="field-error" data-error-for="startTime"></span>
+                        </div>
+                        <div class="form-field">
+                            <label for="endTime">End time</label>
+                            <input id="endTime" name="endTime" type="datetime-local" required>
+                            <span class="field-error" data-error-for="endTime"></span>
+                        </div>
+                        <div class="form-field">
+                            <label for="ballotType">Ballot type</label>
+                            <select id="ballotType" name="ballotType">
+                                <option value="SINGLE_CHOICE">Single choice</option>
+                                <option value="RANKED">Ranked</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="eligibleDepartment">Eligible department</label>
+                            <input id="eligibleDepartment" name="eligibleDepartment" maxlength="100">
+                        </div>
+                        <div class="form-field">
+                            <label for="eligibleBatch">Eligible batch</label>
+                            <input id="eligibleBatch" name="eligibleBatch" maxlength="100">
+                        </div>
+                        <div class="form-field">
+                            <label for="eligibleHall">Eligible hall</label>
+                            <input id="eligibleHall" name="eligibleHall" maxlength="100">
+                        </div>
+                    </div>
+                    <div class="actions" style="margin-top: 1rem">
+                        <button class="button" type="submit">Save details</button>
+                        <button class="button button-danger" type="button" id="delete-election">Delete draft</button>
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="positions-heading">
+            <h2 id="positions-heading">Positions</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Winners</th>
+                        <th scope="col">Candidates</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="position-rows"></tbody>
+                </table>
+            </div>
+            <div id="position-empty"></div>
+            <form id="position-form" class="form-grid" style="margin-top: 1rem" novalidate>
+                <div class="form-field">
+                    <label for="position-title">New position title</label>
+                    <input id="position-title" name="title" maxlength="100" required>
+                    <span class="field-error" data-error-for="title"></span>
+                </div>
+                <div class="form-field">
+                    <label for="position-winners">Number of winners</label>
+                    <input id="position-winners" name="maxWinners" type="number" min="1" value="1" required>
+                    <span class="field-error" data-error-for="maxWinners"></span>
+                </div>
+                <div class="form-field" style="align-self: end">
+                    <button class="button" type="submit">Add position</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="review-heading">
+            <h2 id="review-heading">Candidate review queue</h2>
+            <div id="review-list" aria-live="polite"></div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/admin-election.js}" defer></script>
+</body>
+</html>
