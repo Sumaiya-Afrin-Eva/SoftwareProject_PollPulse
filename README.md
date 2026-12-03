@@ -43,3 +43,22 @@ not commit credentials.
 Live app: https://<your-service>.up.railway.app
 
 See the [Railway deployment guide](docs/DEPLOYMENT.md) for setup instructions.
+
+## Monitoring
+
+Start PollPulse, Prometheus, and Grafana locally with:
+
+```sh
+docker compose up --build
+```
+
+Open Prometheus at http://localhost:9090 and Grafana at
+http://localhost:3000. Log in to Grafana as `admin` with the
+`GRAFANA_ADMIN_PASSWORD` value from `.env`.
+
+To verify custom metrics, open http://localhost:8080/actuator/prometheus and
+authenticate with `MONITOR_USER` and `MONITOR_PASSWORD`. Look for
+`pollpulse_login_failures_total` and `pollpulse_registrations_total`.
+
+> **Screenshot placeholder:** Insert a screenshot of the PollPulse Grafana
+> dashboard here.

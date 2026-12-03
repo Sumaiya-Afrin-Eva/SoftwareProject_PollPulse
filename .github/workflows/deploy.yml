@@ -81,7 +81,7 @@ jobs:
         run: |
           app_url="${APP_URL%/}"
           for attempt in $(seq 1 30); do
-            status_code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$app_url/login" || true)"
+            status_code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$app_url/actuator/health" || true)"
             echo "Smoke check attempt ${attempt}/30: HTTP ${status_code}"
             if [[ "$status_code" == "200" ]]; then
               exit 0
@@ -90,5 +90,5 @@ jobs:
               sleep 15
             fi
           done
-          echo "Smoke check failed: /login did not return HTTP 200 after 30 attempts." >&2
+          echo "Smoke check failed: /actuator/health did not return HTTP 200 after 30 attempts." >&2
           exit 1
