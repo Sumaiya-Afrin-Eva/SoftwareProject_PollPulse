@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Inbox</p>
+            <h1 class="page-title">Notifications</h1>
+        </div>
+        <div class="actions">
+            <label class="small"><input type="checkbox" id="unread-only"> Unread only</label>
+            <button class="button button-secondary button-small" id="mark-all" type="button">Mark all as read</button>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div id="notification-list" aria-live="polite"></div>
+        <div class="pager">
+            <button class="button button-secondary button-small" id="load-more" type="button" hidden>Load more</button>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/notifications.js}" defer></script>
+</body>
+</html>

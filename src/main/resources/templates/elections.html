@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Elections')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Campus elections</p>
+            <h1 class="page-title">Elections</h1>
+        </div>
+        <label class="filter" for="status-filter">
+            Status
+            <select id="status-filter">
+                <option value="">All elections</option>
+                <option sec:authorize="hasAnyRole('ADMIN', 'COMMISSIONER')" value="DRAFT">Draft</option>
+                <option value="SCHEDULED">Scheduled</option>
+                <option value="OPEN">Open for voting</option>
+                <option value="CLOSED">Closed</option>
+                <option value="PUBLISHED">Results published</option>
+            </select>
+        </label>
+    </div>
+
+    <div id="election-list" class="card-grid" aria-live="polite"></div>
+
+    <nav class="pager" aria-label="Election pages">
+        <button id="prev-page" class="button button-secondary button-small" type="button">Previous</button>
+        <span id="page-info" class="muted small"></span>
+        <button id="next-page" class="button button-secondary button-small" type="button">Next</button>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/elections.js}" defer></script>
+</body>
+</html>

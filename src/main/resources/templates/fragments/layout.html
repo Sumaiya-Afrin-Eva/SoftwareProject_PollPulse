@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+    Shared page pieces. Other modules reuse these fragment names, so keep them stable:
+    head(title), navbar and footer.
+-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="${title} + ' | PollPulse'">PollPulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/api.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="navbar" class="app-header">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="brand" th:href="@{/elections}">PollPulse</a>
+    <nav class="app-nav" aria-label="Main">
+        <a th:href="@{/elections}">Elections</a>
+        <a th:href="@{/my-candidacies}">My candidacies</a>
+        <a th:href="@{/notifications}">
+            Notifications
+            <span class="nav-badge" data-unread-badge hidden>0</span>
+        </a>
+        <a th:href="@{/profile}">Profile</a>
+        <a sec:authorize="hasAnyRole('ADMIN', 'COMMISSIONER')" th:href="@{/admin/elections}">Manage elections</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/audit}">Audit log</a>
+        <form class="nav-logout" th:action="@{/logout}" method="post">
+            <button class="button button-secondary button-small" type="submit">Log out</button>
+        </form>
+    </nav>
+</header>
+
+<footer th:fragment="footer" class="app-footer">
+    <p>PollPulse &middot; Campus election system</p>
+</footer>
+
+</body>
+</html>
