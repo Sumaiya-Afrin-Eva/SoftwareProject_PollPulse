@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Turnout')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="main-content" class="app-main" th:attr="data-election-id=${electionId}">
+    <p><a class="small" th:href="@{/admin/elections/{id}(id=${electionId})}">&larr; Manage election</a></p>
+
+    <div id="page-alert" class="alert alert-error page-alert" role="alert" hidden></div>
+    <div id="page-loading"><p class="muted" role="status">Loading&hellip;</p></div>
+
+    <div id="turnout-sections" hidden>
+        <div class="page-header">
+            <div>
+                <p class="eyebrow" id="election-status"></p>
+                <h1 class="page-title">Turnout</h1>
+                <p class="muted small" id="election-title"></p>
+            </div>
+            <nav class="actions" aria-label="Election pages">
+                <a class="button button-secondary button-small"
+                   th:href="@{/admin/elections/{id}(id=${electionId})}">Manage</a>
+                <a class="button button-secondary button-small"
+                   th:href="@{/admin/elections/{id}/voters(id=${electionId})}">Voters</a>
+                <a class="button button-secondary button-small"
+                   th:href="@{/elections/{id}/results(id=${electionId})}">Results</a>
+            </nav>
+        </div>
+
+        <p class="muted small">
+            Live counts refresh every 15 seconds. Results appear only after voting is closed.
+        </p>
+
+        <section class="panel" aria-labelledby="turnout-heading">
+            <h2 id="turnout-heading">Live turnout</h2>
+            <div class="detail-grid">
+                <div>
+                    <dt>Registered</dt>
+                    <dd id="turnout-registered">0</dd>
+                </div>
+                <div>
+                    <dt>Voted</dt>
+                    <dd id="turnout-voted">0</dd>
+                </div>
+                <div>
+                    <dt>Turnout</dt>
+                    <dd>
+                        <span id="turnout-percentage"
+                              style="color: var(--pp-indigo); font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800;">
+                            0%
+                        </span>
+                    </dd>
+                </div>
+            </div>
+            <p class="muted small" id="last-updated"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="department-heading">
+            <h2 id="department-heading">By department</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Department</th>
+                        <th scope="col">Registered</th>
+                        <th scope="col">Voted</th>
+                        <th scope="col">Turnout</th>
+                    </tr>
+                    </thead>
+                    <tbody id="department-rows"></tbody>
+                </table>
+            </div>
+            <div id="department-empty"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="batch-heading">
+            <h2 id="batch-heading">By batch</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Registered</th>
+                        <th scope="col">Voted</th>
+                        <th scope="col">Turnout</th>
+                    </tr>
+                    </thead>
+                    <tbody id="batch-rows"></tbody>
+                </table>
+            </div>
+            <div id="batch-empty"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="verify-heading">
+            <h2 id="verify-heading">Vote chain</h2>
+            <p class="muted small">
+                Verify that every stored vote still links to the previous one. A broken chain
+                blocks publishing results.
+            </p>
+            <div class="actions">
+                <button class="button" id="verify-chain" type="button">Verify vote chain</button>
+            </div>
+            <div id="verify-result" role="status" aria-live="polite"></div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/admin-turnout.js}" defer></script>
+</body>
+</html>
