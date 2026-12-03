@@ -11,7 +11,8 @@
 </head>
 <body>
 <header class="site-header">
-    <a class="brand" th:href="@{/dashboard}">PollPulse</a>
+    <a class="brand" th:href="@{/dashboard}"><span class="brand-mark">P</span>PollPulse</a>
+    <a class="button button-secondary" th:href="@{/dashboard}">← Back to dashboard</a>
     <form th:action="@{/logout}" method="post">
         <button class="button button-secondary" type="submit">Logout</button>
     </form>

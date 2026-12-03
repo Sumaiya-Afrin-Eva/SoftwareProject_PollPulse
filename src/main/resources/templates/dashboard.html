@@ -1,30 +1,74 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title>Dashboard | PollPulse</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Dashboard | PollPulse</title><link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
-<header class="site-header">
-    <a class="brand" th:href="@{/}">PollPulse</a>
-    <form th:action="@{/logout}" method="post">
-        <button class="button button-secondary" type="submit">Logout</button>
-    </form>
-</header>
-<main class="page-shell">
-    <section class="card">
-        <p class="eyebrow">Your account</p>
-        <h1>Welcome, <span th:text="${name}">Student</span></h1>
-        <p><a th:href="@{/profile}">Profile</a></p>
-        <h2 class="section-title">Your roles</h2>
-        <ul class="role-list">
-            <li class="role-pill" th:each="role : ${roles}" th:text="${role}">ROLE_VOTER</li>
-        </ul>
-    </section>
-</main>
-</body>
-</html>
+<body class="app-body">
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand brand-light" th:href="@{/dashboard}"><span class="brand-mark">P</span><span>PollPulse<small>Campus elections</small></span></a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="side-nav">
+            <a class="nav-link active" href="#overview" data-section="overview"><span>▦</span> Overview</a>
+            <a class="nav-link" href="#elections" data-section="elections"><span>◷</span> Elections</a>
+            <a class="nav-link" href="#candidates" data-section="candidates"><span>♙</span> Candidates</a>
+            <a class="nav-link" href="#notifications" data-section="notifications"><span>♧</span> Notifications <b class="nav-count" id="notification-count" hidden>0</b></a>
+            <a class="nav-link" href="#voting" data-section="voting"><span>✓</span> Voting</a>
+            <a class="nav-link" href="#audit" data-section="audit" th:if="${roles.contains('ADMIN')}"><span>⌁</span> Audit trail</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-user"><div class="avatar" th:text="${#strings.substring(name,0,1).toUpperCase()}">S</div><div class="user-meta"><strong th:text="${name}">Student</strong><small th:text="${#strings.listJoin(roles, ' · ')}">VOTER</small></div></div>
+            <a class="nav-link" th:href="@{/profile}"><span>⚙</span> Profile settings</a>
+            <form th:action="@{/logout}" method="post"><button class="nav-link logout-link" type="submit"><span>↪</span> Sign out</button></form>
+        </div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar"><button class="mobile-menu" id="menu-toggle" aria-label="Toggle menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <strong id="page-name">Overview</strong></div><div class="topbar-right"><span class="secure-label"><i></i> Secure session</span><div class="avatar avatar-small" th:text="${#strings.substring(name,0,1).toUpperCase()}">S</div></div></header>
+        <div class="content-wrap">
+            <section class="view-section active" id="overview-view">
+                <div class="welcome-row"><div><p class="eyebrow">CAMPUS ELECTION PORTAL</p><h1>Good to see you, <span th:text="${name}">Student</span>.</h1><p class="subheading">Your campus voice matters. Stay informed and take part.</p></div><span class="date-chip" id="today-date">Your workspace</span></div>
+                <div class="stat-grid"><article class="stat-card"><div class="stat-icon indigo">◷</div><div><span>Available elections</span><strong id="stat-elections">—</strong><small>Currently listed</small></div></article><article class="stat-card"><div class="stat-icon teal">♙</div><div><span>My nominations</span><strong id="stat-candidates">—</strong><small>Applications submitted</small></div></article><article class="stat-card"><div class="stat-icon amber">♧</div><div><span>Unread updates</span><strong id="stat-notifications">—</strong><small>Notifications</small></div></article></div>
+                <div class="section-heading"><div><h2>Quick access</h2><p>Jump straight into the things you need.</p></div></div>
+                <div class="quick-grid"><a href="#elections" class="quick-card" data-go="elections"><span class="quick-icon">◷</span><strong>Explore elections</strong><small>View election schedules and status</small><b>Open section →</b></a><a href="#candidates" class="quick-card" data-go="candidates"><span class="quick-icon">♙</span><strong>My nominations</strong><small>Track your candidate applications</small><b>Open section →</b></a><a href="#notifications" class="quick-card" data-go="notifications"><span class="quick-icon">♧</span><strong>Notifications</strong><small>Stay updated with campus activity</small><b>Open section →</b></a></div>
+                <div class="notice-banner"><div class="notice-symbol">✦</div><div><strong>One campus. Every voice.</strong><p>PollPulse is designed to make campus elections clear, accessible and accountable.</p></div></div>
+            </section>
+            <section class="view-section" id="elections-view"><div class="page-heading"><div><p class="eyebrow">ELECTION CENTRE</p><h1>Elections</h1><p class="subheading">Browse campus elections and check their current status.</p></div><button class="button button-outline" data-refresh="elections">↻ Refresh</button></div><div id="elections-list" class="data-list"><div class="loading-state">Loading elections…</div></div></section>
+            <section class="view-section" id="candidates-view"><div class="page-heading"><div><p class="eyebrow">CANDIDATE PORTAL</p><h1>My nominations</h1><p class="subheading">Review the status of your candidate applications.</p></div><button class="button button-outline" data-refresh="candidates">↻ Refresh</button></div><div id="candidates-list" class="data-list"><div class="loading-state">Loading nominations…</div></div><div class="form-panel"><h3>Submit a nomination</h3><p>Find a position ID from the Elections section, then submit your manifesto.</p><form id="candidate-application" class="stack-form"><input id="candidate-position-id" type="number" min="1" placeholder="Position ID" required><textarea id="candidate-manifesto" rows="4" maxlength="2000" placeholder="Why are you a good candidate for this position?" required></textarea><button class="button" type="submit">Submit application</button></form><div id="candidate-application-result" class="inline-result" aria-live="polite"></div></div></section>
+            <section class="view-section" id="notifications-view"><div class="page-heading"><div><p class="eyebrow">YOUR UPDATES</p><h1>Notifications</h1><p class="subheading">Important election and nomination activity in one place.</p></div><button class="button button-outline" id="mark-all-read">Mark all as read</button></div><div id="notifications-list" class="data-list"><div class="loading-state">Loading notifications…</div></div></section>
+            <section class="view-section" id="voting-view"><div class="page-heading"><div><p class="eyebrow">VOTER SPACE</p><h1>Voting</h1><p class="subheading">Check your voter registration and ballot access.</p></div></div><div class="info-panel"><div class="panel-icon">✓</div><div><strong>Secure voting workflow</strong><p>Your project currently includes voter registry lookup and one-time ballot-token issuance. The actual vote-casting endpoint and result/tally screens are not present in the uploaded source yet, so this page does not pretend those actions are available.</p></div></div><div class="form-panel"><h3>Check voter registration</h3><p>Enter an election ID to check whether your account is registered.</p><form id="registration-check" class="inline-form"><input id="registration-election-id" type="number" min="1" placeholder="Election ID" required><button class="button" type="submit">Check registration</button></form><div id="registration-result" class="inline-result" aria-live="polite"></div></div><div class="form-panel"><h3>Request a one-time ballot token</h3><p>Only eligible registered voters can request a token. Keep the token private; it is shown only once.</p><form id="ballot-token-form" class="inline-form"><input id="token-election-id" type="number" min="1" placeholder="Election ID" required><button class="button" type="submit">Request token</button></form><div id="ballot-token-result" class="inline-result" aria-live="polite"></div></div></section>
+            <section class="view-section" id="audit-view" th:if="${roles.contains('ADMIN')}"><div class="page-heading"><div><p class="eyebrow">SYSTEM INTEGRITY</p><h1>Audit trail</h1><p class="subheading">Review the integrity status of the recorded audit chain.</p></div><button class="button" id="verify-audit">Verify integrity</button></div><div id="audit-result" class="audit-result"><div class="loading-state">Run an integrity check to view the chain status.</div></div></section>
+            <footer class="app-footer">© 2026 PollPulse <span>Built for transparent campus elections</span></footer>
+        </div>
+    </main>
+</div>
+<script>
+(() => {
+ const csrfToken=document.querySelector('meta[name="_csrf"]')?.content||'';
+ const csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content||'X-CSRF-TOKEN';
+ const sections=['overview','elections','candidates','notifications','voting','audit'];
+ const roleAudit=!!document.getElementById('audit-view');
+ const headers={'Accept':'application/json'};
+ const request=async(url,options={})=>{const h={...headers,...(options.headers||{})};if(options.method&&options.method!=='GET')h[csrfHeader]=csrfToken;const r=await fetch(url,{credentials:'same-origin',...options,headers:h});if(r.status===401||r.status===403)throw new Error('You do not have permission to view this information.');if(!r.ok){let msg='Request failed ('+r.status+').';try{msg=(await r.json()).message||msg}catch{}throw new Error(msg)}return r.status===204?null:r.json()};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const setError=(id,e)=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="empty-state error-state">'+esc(e.message)+'</div>'};
+ const pageData=x=>Array.isArray(x)?x:(x?.content||x?.items||[]);
+ function navigate(name){if(!sections.includes(name)||name==='audit'&&!roleAudit)name='overview';sections.forEach(s=>{document.getElementById(s+'-view')?.classList.toggle('active',s===name);document.querySelector('[data-section="'+s+'"]')?.classList.toggle('active',s===name)});document.getElementById('page-name').textContent=name[0].toUpperCase()+name.slice(1);history.replaceState(null,'','#'+name);document.getElementById('sidebar').classList.remove('sidebar-open');if(name==='elections')loadElections();if(name==='candidates')loadCandidates();if(name==='notifications')loadNotifications();}
+ document.querySelectorAll('[data-section],[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.section||a.dataset.go)}));
+ window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));document.getElementById('menu-toggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('sidebar-open'));
+ document.getElementById('today-date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(new Date());
+ async function loadElections(){const el=document.getElementById('elections-list');el.innerHTML='<div class="loading-state">Loading elections…</div>';try{const data=pageData(await request('/api/elections'));document.getElementById('stat-elections').textContent=data.length;el.innerHTML=data.length?data.map(x=>'<article class="data-card"><div class="data-card-main"><span class="status status-'+esc((x.status||'draft').toLowerCase())+'">'+esc(x.status||'—')+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'No description provided.')+'</p><small>'+esc(x.startTime||'Schedule not specified')+' — '+esc(x.endTime||'')+'</small></div><div class="data-card-side"><span class="meta-label">ELECTION #'+esc(x.id)+'</span><button class="text-action" data-election="'+esc(x.id)+'">View positions →</button></div><div class="positions-slot" id="positions-'+esc(x.id)+'"></div></article>').join(''):'<div class="empty-state">No elections are available right now.</div>';el.querySelectorAll('[data-election]').forEach(b=>b.addEventListener('click',()=>loadPositions(b.dataset.election)))}catch(e){setError('elections-list',e)}}
+ async function loadPositions(id){const slot=document.getElementById('positions-'+id);slot.innerHTML='Loading positions…';try{const list=pageData(await request('/api/elections/'+id+'/positions'));slot.innerHTML=list.length?'<div class="position-list">'+list.map(p=>'<div><strong>'+esc(p.title)+'</strong><small>Position #'+esc(p.id)+'</small></div>').join('')+'</div>':'<p class="muted-note">No positions have been added to this election yet.</p>'}catch(e){slot.textContent=e.message}}
+ async function loadCandidates(){const el=document.getElementById('candidates-list');el.innerHTML='<div class="loading-state">Loading nominations…</div>';try{const list=pageData(await request('/api/candidates/me'));document.getElementById('stat-candidates').textContent=list.length;el.innerHTML=list.length?list.map(x=>'<article class="data-card compact"><div class="data-card-main"><span class="status status-'+esc((x.status||'pending').toLowerCase())+'">'+esc(x.status||'PENDING')+'</span><h3>'+esc(x.positionTitle||('Position #'+x.positionId))+'</h3><p>'+esc(x.manifesto||'No manifesto available.')+'</p><small>Application #'+esc(x.id)+'</small></div></article>').join(''):'<div class="empty-state">You have not submitted any nominations yet.</div>'}catch(e){setError('candidates-list',e)}}
+ async function loadNotifications(){const el=document.getElementById('notifications-list');el.innerHTML='<div class="loading-state">Loading notifications…</div>';try{const [data,count]=await Promise.all([request('/api/notifications?size=50'),request('/api/notifications/unread-count')]);const list=pageData(data);document.getElementById('stat-notifications').textContent=count.count;const badge=document.getElementById('notification-count');badge.textContent=count.count;badge.hidden=!count.count;el.innerHTML=list.length?list.map(n=>'<article class="notification-card '+(n.read?'':'unread')+'"><div class="notification-dot"></div><div><strong>'+esc(n.type||'Update')+'</strong><p>'+esc(n.message)+'</p><small>'+esc(n.createdAt||'')+'</small></div>'+(n.read?'':'<button class="text-action" data-read="'+esc(n.id)+'">Mark read</button>')+'</article>').join(''):'<div class="empty-state">You are all caught up. No notifications yet.</div>';el.querySelectorAll('[data-read]').forEach(b=>b.addEventListener('click',async()=>{try{await request('/api/notifications/'+b.dataset.read+'/read',{method:'PATCH'});loadNotifications()}catch(e){setError('notifications-list',e)}}))}catch(e){setError('notifications-list',e)}}
+ document.getElementById('mark-all-read').addEventListener('click',async()=>{try{await request('/api/notifications/read-all',{method:'PATCH'});loadNotifications()}catch(e){setError('notifications-list',e)}});
+ document.getElementById('registration-check').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('registration-election-id').value;const out=document.getElementById('registration-result');out.textContent='Checking…';try{const d=await request('/api/elections/'+encodeURIComponent(id)+'/voters/me');out.innerHTML=d.registered?'<div class="success-inline">You are registered for this election.</div>':'<div class="error-inline">You are not registered for this election.</div>'}catch(err){out.innerHTML='<div class="error-inline">'+esc(err.message)+'</div>'}});
+ document.getElementById('candidate-application').addEventListener('submit',async e=>{e.preventDefault();const out=document.getElementById('candidate-application-result');out.textContent='Submitting…';try{const result=await request('/api/candidates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({positionId:Number(document.getElementById('candidate-position-id').value),manifesto:document.getElementById('candidate-manifesto').value})});out.innerHTML='<div class="success-inline">Application submitted. Reference #'+esc(result.id)+'.</div>';e.currentTarget.reset();loadCandidates()}catch(err){out.innerHTML='<div class="error-inline">'+esc(err.message)+'</div>'}});
+ document.getElementById('ballot-token-form').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('token-election-id').value;const out=document.getElementById('ballot-token-result');out.textContent='Requesting token…';try{const result=await request('/api/elections/'+encodeURIComponent(id)+'/ballot-token',{method:'POST'});out.innerHTML='<div class="success-inline"><strong>One-time token:</strong> <code>'+esc(result.token)+'</code><br>Expires: '+esc(result.expiresAt)+'</div>'}catch(err){out.innerHTML='<div class="error-inline">'+esc(err.message)+'</div>'}});
+ document.getElementById('verify-audit')?.addEventListener('click',async()=>{const el=document.getElementById('audit-result');el.innerHTML='<div class="loading-state">Verifying audit chain…</div>';try{const d=await request('/api/audit/verify');el.innerHTML='<div class="audit-card"><span class="audit-check">'+(d.valid?'✓':'!')+'</span><div><strong>'+(d.valid?'Audit chain integrity verified':'Audit chain verification failed')+'</strong><p>'+esc(JSON.stringify(d))+'</p></div></div>'}catch(e){setError('audit-result',e)}});
+ document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',()=>({elections:loadElections,candidates:loadCandidates}[b.dataset.refresh])()));
+ loadElections();loadCandidates();loadNotifications();navigate(location.hash.slice(1)||'overview');
+})();
+</script>
+</body></html>
