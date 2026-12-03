@@ -1,5 +1,6 @@
 package com.pollpulse.auth;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -15,6 +16,7 @@ import com.pollpulse.user.RoleName;
 import com.pollpulse.user.RoleRepository;
 import com.pollpulse.user.User;
 import com.pollpulse.user.UserRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -43,9 +45,13 @@ class LoginLockoutIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private MeterRegistry meterRegistry;
+
     @Test
     void shouldRejectCorrectPassword_whenFiveRestLoginAttemptsFailed() throws Exception {
         String email = "lockout-" + UUID.randomUUID() + "@pollpulse.test";
+        double failuresBefore = meterRegistry.get("pollpulse.login.failures").counter().count();
         Map<RoleName, Role> roles = new EnumMap<>(RoleName.class);
         for (RoleName roleName : RoleName.values()) {
             roles.put(roleName, roleRepository.findByName(roleName)
@@ -67,6 +73,9 @@ class LoginLockoutIntegrationTest {
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.message").value("Invalid email or password"));
         }
+        assertEquals(
+                failuresBefore + 5,
+                meterRegistry.get("pollpulse.login.failures").counter().count());
 
         mockMvc.perform(post("/api/auth/login")
                         .with(csrf())

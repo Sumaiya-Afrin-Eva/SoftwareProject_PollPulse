@@ -18,6 +18,7 @@ import com.pollpulse.user.RoleRepository;
 import com.pollpulse.user.User;
 import com.pollpulse.user.UserRepository;
 import com.pollpulse.user.UserResponse;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,10 +41,13 @@ class AuthServiceTest {
 
     private AuthService authService;
     private Role voterRole;
+    private SimpleMeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(userRepository, roleRepository, new BCryptPasswordEncoder());
+        meterRegistry = new SimpleMeterRegistry();
+        authService = new AuthService(
+                userRepository, roleRepository, new BCryptPasswordEncoder(), meterRegistry);
         voterRole = new Role(RoleName.ROLE_VOTER);
         voterRole.setId(4L);
     }
@@ -80,6 +84,7 @@ class AuthServiceTest {
         User savedUser = captureSavedUser();
         assertEquals(Set.of(voterRole), savedUser.getRoles());
         assertEquals(java.util.List.of("ROLE_VOTER"), response.roles());
+        assertEquals(1.0, meterRegistry.get("pollpulse.registrations").counter().count());
     }
 
     @Test

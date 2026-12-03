@@ -11,6 +11,8 @@ import com.pollpulse.user.RoleRepository;
 import com.pollpulse.user.User;
 import com.pollpulse.user.UserRepository;
 import com.pollpulse.user.UserResponse;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -20,14 +22,17 @@ public class AuthService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Counter registrations;
 
     public AuthService(
             UserRepository userRepository,
             RoleRepository roleRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            MeterRegistry meterRegistry) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.registrations = Counter.builder("pollpulse.registrations").register(meterRegistry);
     }
 
     public UserResponse register(RegisterRequest request) {
@@ -49,7 +54,9 @@ public class AuthService {
         user.setRoles(Set.of(voterRole));
 
         User savedUser = userRepository.save(user);
-        return UserResponse.from(savedUser);
+        UserResponse response = UserResponse.from(savedUser);
+        registrations.increment();
+        return response;
     }
 
     public UserResponse getUserResponseByEmail(String email) {
