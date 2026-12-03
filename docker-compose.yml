@@ -28,10 +28,48 @@ services:
       SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-prod}"
       SEED_DEMO_USERS: "${SEED_DEMO_USERS:-false}"
       SEED_PASSWORD: "${SEED_PASSWORD:-}"
+      MONITOR_USER: "${MONITOR_USER:?Set MONITOR_USER in .env}"
+      MONITOR_PASSWORD: "${MONITOR_PASSWORD:?Set MONITOR_PASSWORD in .env}"
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
 
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    environment:
+      MONITOR_PASSWORD: "${MONITOR_PASSWORD:?Set MONITOR_PASSWORD in .env}"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        umask 077
+        printf '%s' "$$MONITOR_PASSWORD" > /tmp/monitor_password
+        exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   pgdata:
+  prometheus_data:
+  grafana_data:

@@ -21,6 +21,8 @@ Open the app service's **Variables** tab and add:
 | `DB_USERNAME` | `${{Postgres.PGUSER}}` |
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
+| `MONITOR_USER` | `monitor` |
+| `MONITOR_PASSWORD` | Choose a strong, unique monitoring password |
 | `SEED_DEMO_USERS` | `true` for the first deployment only |
 | `SEED_PASSWORD` | Choose a strong password for the initial demo accounts |
 | `JAVA_TOOL_OPTIONS` | `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k` |
@@ -69,8 +71,11 @@ and add these repository secrets:
 
 These are the only GitHub Actions secrets needed for deployment. On pushes to
 `main`, the workflow verifies the project, deploys to the production
-environment, and checks that `/login` returns HTTP 200. You can also start it
-from the repository's **Actions** tab with **Run workflow**.
+environment, and checks that `/actuator/health` returns HTTP 200. You can also
+start it from the repository's **Actions** tab with **Run workflow**.
+
+Prometheus and Grafana are configured for local use with Docker Compose only;
+they do not run on Railway.
 
 ## 7. Test a deployment manually
 
@@ -100,7 +105,7 @@ login page loads.
 - If the app does not become healthy, check that `DB_URL` is a JDBC URL with
   the private database host and the correct database name. Check all database
   variable references against the database service's **Variables** tab.
-- Railway's health check uses `/login` and allows 300 seconds. A slow cold
+- Railway's health check uses `/actuator/health` and allows 300 seconds. A slow cold
   start can take several minutes; inspect the health-check and deploy logs if
   it times out.
 - The deployment workflow pins Railway CLI version `5.2.0` in
