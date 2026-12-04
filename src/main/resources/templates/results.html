@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Results')}"></head>
+<body>
+<!-- Page-specific stylesheet; the shared head fragment stays untouched. -->
+<link rel="stylesheet" th:href="@{/css/voting.css}">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<main id="main-content" class="app-main results-page" th:attr="data-election-id=${electionId}">
+    <p><a class="small" th:href="@{/elections/{id}(id=${electionId})}">&larr; Election details</a></p>
+
+    <div id="results-content" aria-live="polite">
+        <p class="muted" role="status">Loading&hellip;</p>
+    </div>
+
+    <section id="results-body" hidden>
+        <div class="page-header">
+            <div>
+                <p class="eyebrow" id="results-status"></p>
+                <h1 class="page-title" id="results-title">Results</h1>
+            </div>
+        </div>
+
+        <section class="panel turnout-card" aria-labelledby="turnout-heading">
+            <h2 id="turnout-heading">Turnout</h2>
+            <div class="turnout-grid">
+                <p class="turnout-figure">
+                    <span class="turnout-value" id="turnout-percentage">0%</span>
+                    <span class="muted small">of registered voters</span>
+                </p>
+                <dl class="detail-grid">
+                    <div>
+                        <dt>Registered</dt>
+                        <dd id="turnout-registered">0</dd>
+                    </div>
+                    <div>
+                        <dt>Voted</dt>
+                        <dd id="turnout-voted">0</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <div id="result-positions"></div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/results.js}" defer></script>
+</body>
+</html>

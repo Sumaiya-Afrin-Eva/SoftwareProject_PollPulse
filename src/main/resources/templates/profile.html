@@ -1,22 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title>Your profile | PollPulse</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/auth.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Your profile')}"></head>
 <body>
-<header class="site-header">
-    <a class="brand" th:href="@{/dashboard}">PollPulse</a>
-    <form th:action="@{/logout}" method="post">
-        <button class="button button-secondary" type="submit">Logout</button>
-    </form>
-</header>
-<main class="page-shell">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main id="main-content" class="page-shell">
     <section class="card profile-card">
         <p class="eyebrow">Account settings</p>
         <h1>Your profile</h1>

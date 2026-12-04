@@ -1,0 +1,327 @@
+/* Voter pages: the guided ballot and the results bars. Builds on app.css. */
+
+/* ---------- step indicator ---------- */
+
+.vote-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.vote-steps li {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    color: var(--pp-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.vote-steps li[aria-current="step"] {
+    background: var(--pp-indigo-soft);
+    color: var(--pp-indigo);
+}
+
+.vote-step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: #e4eaf3;
+    color: var(--pp-navy);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.vote-steps li[aria-current="step"] .vote-step-number {
+    background: var(--pp-indigo);
+    color: #fff;
+}
+
+/* ---------- step 1: rules ---------- */
+
+.vote-rules {
+    margin: 0 0 1.25rem;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.vote-rules li {
+    line-height: 1.55;
+}
+
+/* ---------- step 2: ballot ---------- */
+
+.vote-position {
+    margin: 0 0 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--pp-border);
+    border-radius: 0.8rem;
+    background: #fbfcff;
+}
+
+.vote-position legend {
+    padding: 0 0.35rem;
+    color: var(--pp-navy);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.vote-option {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-top: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+    cursor: pointer;
+}
+
+.vote-option:hover {
+    background: var(--pp-indigo-soft);
+}
+
+.vote-option:focus-within {
+    border-color: var(--pp-indigo);
+    background: var(--pp-indigo-soft);
+}
+
+.vote-option input {
+    margin-top: 0.2rem;
+    accent-color: var(--pp-indigo);
+}
+
+.vote-option-text {
+    display: grid;
+    gap: 0.15rem;
+}
+
+.vote-option-skip {
+    border-top: 1px dashed var(--pp-border);
+    border-radius: 0 0 0.6rem 0.6rem;
+    color: var(--pp-muted);
+}
+
+.vote-actions {
+    margin-top: 1.25rem;
+    justify-content: flex-end;
+}
+
+.vote-step-panel[hidden] {
+    display: none;
+}
+
+/* ---------- step 3: review ---------- */
+
+.review-list {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.review-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--pp-border);
+    border-radius: 0.6rem;
+    background: #fbfcff;
+}
+
+.review-position {
+    color: var(--pp-muted);
+    font-weight: 600;
+}
+
+.review-choice {
+    color: var(--pp-navy);
+}
+
+/* ---------- step 5: receipt ---------- */
+
+.receipt-card {
+    border-color: #a7f3d0;
+    background: #f0fdf4;
+}
+
+.receipt-code {
+    margin: 1rem 0 0.35rem;
+    padding: 0.9rem 1rem;
+    border: 1px dashed #15803d;
+    border-radius: 0.7rem;
+    background: #fff;
+    color: var(--pp-navy);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 800;
+    letter-spacing: 0.28em;
+    text-align: center;
+    word-break: break-all;
+}
+
+/* ---------- results: turnout card ---------- */
+
+#results-body[hidden] {
+    display: none;
+}
+
+.turnout-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+}
+
+.turnout-grid .detail-grid {
+    flex: 1;
+}
+
+.turnout-figure {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+}
+
+.turnout-value {
+    color: var(--pp-indigo);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+/* ---------- results: bars ---------- */
+
+.result-position {
+    margin-bottom: 1.25rem;
+}
+
+.result-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.result-heading h2 {
+    margin: 0;
+}
+
+.result-heading p {
+    margin: 0;
+}
+
+.result-bars {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.result-row {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.result-row-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.result-name {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--pp-navy);
+}
+
+.result-row-winner .result-name strong {
+    color: var(--pp-indigo-dark);
+}
+
+.winner-badge {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.result-meta {
+    white-space: nowrap;
+}
+
+.result-bar {
+    height: 0.85rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eef2ff;
+}
+
+.result-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #a5b4fc;
+    transition: width 320ms ease;
+}
+
+.result-bar-winner {
+    background: linear-gradient(90deg, var(--pp-indigo), #6366f1);
+}
+
+.tie-notice {
+    margin: 0 0 0.85rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid #f59e0b;
+    border-radius: 0.35rem;
+    background: #fffbeb;
+    color: #92400e;
+    font-weight: 600;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 40rem) {
+    .vote-steps {
+        gap: 0.35rem;
+    }
+
+    .vote-steps li {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.78rem;
+    }
+
+    .vote-actions {
+        justify-content: stretch;
+    }
+
+    .vote-actions .button {
+        flex: 1;
+    }
+
+    .result-row-top {
+        display: grid;
+    }
+
+    .result-meta {
+        white-space: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .result-bar-fill {
+        transition: none;
+    }
+}

@@ -3,6 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Apply as candidate')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
 
 <main id="main-content" class="app-main" th:attr="data-election-id=${electionId}">
     <p><a class="small" th:href="@{/elections/{id}(id=${electionId})}">&larr; Back to the election</a></p>

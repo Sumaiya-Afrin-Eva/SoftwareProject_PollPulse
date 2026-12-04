@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Voters')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<main id="main-content" class="app-main" th:attr="data-election-id=${electionId}">
+    <p><a class="small" th:href="@{/admin/elections/{id}(id=${electionId})}">&larr; Manage election</a></p>
+
+    <div id="page-alert" class="alert alert-error page-alert" role="alert" hidden></div>
+    <div id="page-loading"><p class="muted" role="status">Loading&hellip;</p></div>
+
+    <div id="voters-sections" hidden>
+        <div class="page-header">
+            <div>
+                <p class="eyebrow" id="election-status"></p>
+                <h1 class="page-title">Voters</h1>
+                <p class="muted small" id="election-title"></p>
+            </div>
+            <nav class="actions" aria-label="Election pages">
+                <a class="button button-secondary button-small"
+                   th:href="@{/admin/elections/{id}(id=${electionId})}">Manage</a>
+                <a class="button button-secondary button-small"
+                   th:href="@{/admin/elections/{id}/turnout(id=${electionId})}">Turnout</a>
+                <a class="button button-secondary button-small"
+                   th:href="@{/elections/{id}/results(id=${electionId})}">Results</a>
+            </nav>
+        </div>
+
+        <p class="muted small">
+            This registry shows who may vote and whether they have voted. It never shows a
+            voter's choices.
+        </p>
+
+        <section class="panel" aria-labelledby="register-heading"
+                 sec:authorize="hasRole('ADMIN')">
+            <h2 id="register-heading">Register voters</h2>
+            <p class="muted small" id="registration-note"></p>
+            <form id="import-form" class="form-grid" novalidate>
+                <div class="form-field form-field-wide">
+                    <label for="csv-file">CSV file with an <code>email</code> header</label>
+                    <input id="csv-file" name="file" type="file" accept=".csv,text/csv,text/plain" required>
+                    <span class="field-hint">
+                        Maximum 1 MB and 5000 rows. Registration is accepted only while the
+                        election is draft or scheduled.
+                    </span>
+                </div>
+                <div class="actions form-field-wide">
+                    <button class="button" type="submit" id="import-button">Upload CSV</button>
+                    <button class="button button-secondary" type="button" id="auto-register">
+                        Auto-register eligible voters
+                    </button>
+                </div>
+            </form>
+
+            <div id="import-report" class="list-item" hidden>
+                <h3>Import report</h3>
+                <div id="import-summary"></div>
+                <div id="import-lists"></div>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="voters-heading">
+            <h2 id="voters-heading">Registered voters</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Hall</th>
+                        <th scope="col">Voted</th>
+                    </tr>
+                    </thead>
+                    <tbody id="voter-rows"></tbody>
+                </table>
+            </div>
+            <div id="voter-empty"></div>
+            <nav class="pager" aria-label="Voter pages">
+                <button id="prev-page" class="button button-secondary button-small" type="button">Previous</button>
+                <span id="page-info" class="muted small"></span>
+                <button id="next-page" class="button button-secondary button-small" type="button">Next</button>
+            </nav>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/admin-voters.js}" defer></script>
+</body>
+</html>

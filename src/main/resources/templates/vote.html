@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Vote')}"></head>
+<body>
+<!-- Page-specific stylesheet; the shared head fragment stays untouched. -->
+<link rel="stylesheet" th:href="@{/css/voting.css}">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<main id="main-content" class="app-main vote-page" th:attr="data-election-id=${electionId}">
+    <p><a class="small" th:href="@{/elections/{id}(id=${electionId})}">&larr; Election details</a></p>
+
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Secret ballot</p>
+            <h1 class="page-title" id="vote-title">Vote</h1>
+        </div>
+    </div>
+
+    <ol class="vote-steps" id="vote-steps" aria-label="Voting steps">
+        <li data-step="1" aria-current="step"><span class="vote-step-number">1</span> Rules</li>
+        <li data-step="2"><span class="vote-step-number">2</span> Ballot</li>
+        <li data-step="3"><span class="vote-step-number">3</span> Review</li>
+        <li data-step="4"><span class="vote-step-number">4</span> Confirm</li>
+        <li data-step="5"><span class="vote-step-number">5</span> Receipt</li>
+    </ol>
+
+    <div id="vote-alert" class="alert alert-error page-alert" role="alert" hidden></div>
+
+    <section class="panel vote-step-panel" data-step-panel="1" aria-labelledby="step1-heading">
+        <h2 id="step1-heading">Before you start</h2>
+        <ul class="vote-rules">
+            <li>You may vote <strong>once</strong> in this election. A second attempt is refused.</li>
+            <li>Your ballot is <strong>secret</strong>: the stored votes never record who cast them.</li>
+            <li>You can <strong>skip</strong> any position you do not want to answer.</li>
+            <li>Your choices <strong>cannot be changed</strong> after you confirm.</li>
+            <li>At the end you receive a <strong>receipt code</strong>. Keep it; it proves your ballot
+                was stored, but it never reveals your choices.</li>
+        </ul>
+        <div class="actions">
+            <button class="button" id="request-token" type="button">Get my ballot</button>
+        </div>
+    </section>
+
+    <section class="panel vote-step-panel" data-step-panel="2" aria-labelledby="step2-heading" hidden>
+        <h2 id="step2-heading">Choose one candidate per position</h2>
+        <p class="muted small">Pick a candidate, or choose <strong>Skip this position</strong>, for every
+            position on the ballot.</p>
+        <form id="ballot-form" novalidate>
+            <div id="ballot-positions" aria-live="polite"></div>
+            <div class="actions vote-actions">
+                <button class="button button-secondary" id="ballot-back" type="button">Back to rules</button>
+                <button class="button" id="review-choices" type="button">Review my choices</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel vote-step-panel" data-step-panel="3" aria-labelledby="step3-heading" hidden>
+        <h2 id="step3-heading">Review your choices</h2>
+        <div id="review-list" class="review-list"></div>
+        <div class="actions vote-actions">
+            <button class="button button-secondary" id="review-back" type="button">Change my choices</button>
+            <button class="button" id="review-continue" type="button">Continue</button>
+        </div>
+    </section>
+
+    <section class="panel vote-step-panel" data-step-panel="4" aria-labelledby="step4-heading" hidden>
+        <h2 id="step4-heading">Confirm and cast your vote</h2>
+        <p>When you press <strong>Cast my vote</strong>, your ballot is stored in the tamper-evident
+            vote chain and cannot be changed.</p>
+        <p class="muted small" id="confirm-summary"></p>
+        <div class="actions vote-actions">
+            <button class="button button-secondary" id="confirm-back" type="button">Go back</button>
+            <button class="button" id="cast-vote" type="button">Cast my vote</button>
+        </div>
+    </section>
+
+    <section class="panel vote-step-panel receipt-card" data-step-panel="5" aria-labelledby="step5-heading" hidden>
+        <h2 id="step5-heading">Your vote is recorded</h2>
+        <p>Save this receipt code. It proves that your ballot was stored, and it does
+            <strong>not</strong> reveal your choices to anyone.</p>
+        <p class="receipt-code" id="receipt-code" aria-label="Receipt code"></p>
+        <p class="muted small">Cast at <span id="receipt-time"></span></p>
+        <div class="actions">
+            <button class="button button-secondary" id="copy-receipt" type="button">Copy receipt code</button>
+            <a class="button" th:href="@{/elections/{id}(id=${electionId})}">Back to the election</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/vote.js}" defer></script>
+</body>
+</html>

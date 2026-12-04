@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Audit log')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<main id="main-content" class="app-main">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Security</p>
+            <h1 class="page-title">Audit log</h1>
+        </div>
+        <p class="muted small">Append-only and hash-chained, newest first.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="filter-heading">
+        <h2 id="filter-heading">Filter records</h2>
+        <form id="filter-form" class="form-grid" novalidate>
+            <div class="form-field">
+                <label for="action-filter">Action</label>
+                <select id="action-filter">
+                    <option value="">All actions</option>
+                    <option value="ELECTION_CREATED">Election created</option>
+                    <option value="ELECTION_UPDATED">Election updated</option>
+                    <option value="ELECTION_DELETED">Election deleted</option>
+                    <option value="ELECTION_STATUS_CHANGED">Election status changed</option>
+                    <option value="POSITION_CREATED">Position created</option>
+                    <option value="POSITION_UPDATED">Position updated</option>
+                    <option value="POSITION_DELETED">Position deleted</option>
+                    <option value="CANDIDATE_APPLIED">Candidate applied</option>
+                    <option value="CANDIDATE_UPDATED">Candidate updated</option>
+                    <option value="CANDIDATE_WITHDRAWN">Candidate withdrawn</option>
+                    <option value="CANDIDATE_REVIEWED">Candidate reviewed</option>
+                    <option value="VOTER_IMPORTED">Voter imported</option>
+                    <option value="VOTER_AUTO_REGISTERED">Voter auto-registered</option>
+                    <option value="BALLOT_TOKEN_ISSUED">Ballot token issued</option>
+                    <option value="VOTE_CAST">Vote cast</option>
+                    <option value="VOTE_CHAIN_VERIFIED">Vote chain verified</option>
+                    <option value="RESULTS_PUBLISHED">Results published</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="entity-filter">Entity type</label>
+                <input id="entity-filter" maxlength="100" placeholder="e.g. Election">
+            </div>
+            <div class="form-field">
+                <label for="from-filter">From</label>
+                <input id="from-filter" type="date">
+            </div>
+            <div class="form-field">
+                <label for="to-filter">To</label>
+                <input id="to-filter" type="date">
+            </div>
+            <div class="actions form-field-wide">
+                <button class="button" type="submit">Apply filters</button>
+                <button class="button button-secondary" id="reset-filters" type="button">Reset</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel" aria-labelledby="records-heading">
+        <h2 id="records-heading">Records</h2>
+        <div id="audit-alert" class="alert alert-error page-alert" role="alert" hidden></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Actor</th>
+                    <th scope="col">Action</th>
+                    <th scope="col">Entity</th>
+                    <th scope="col">Details</th>
+                </tr>
+                </thead>
+                <tbody id="audit-rows"></tbody>
+            </table>
+        </div>
+        <div id="audit-empty"></div>
+        <nav class="pager" aria-label="Audit pages">
+            <button id="prev-page" class="button button-secondary button-small" type="button">Previous</button>
+            <span id="page-info" class="muted small"></span>
+            <button id="next-page" class="button button-secondary button-small" type="button">Next</button>
+        </nav>
+    </section>
+
+    <section class="panel" aria-labelledby="verify-heading">
+        <h2 id="verify-heading">Verify integrity</h2>
+        <p class="muted small">
+            Recompute every record hash in order. Any edited or deleted record makes the
+            chain invalid and reports the first broken id.
+        </p>
+        <div class="actions">
+            <button class="button" id="verify-audit" type="button">Verify integrity</button>
+        </div>
+        <div id="verify-result" role="status" aria-live="polite"></div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/admin-audit.js}" defer></script>
+</body>
+</html>
