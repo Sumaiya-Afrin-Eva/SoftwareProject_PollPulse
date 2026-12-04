@@ -9,10 +9,10 @@ Admins and commissioners create elections with positions, candidates apply and g
 
 | | |
 |---|---|
-| **Live app (Railway)** | https://`<your-service>`.up.railway.app *(replace with the real URL)* |
+| **Live app (Railway)** | https://softwareprojectpollpulse-production.up.railway.app |
 | **Repository** | https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse |
-| **Health check** | `<live-url>/actuator/health` |
-
+| **Health check** | https://softwareprojectpollpulse-production.up.railway.app/actuator/health |
+| **Prometheus metrics** | https://softwareprojectpollpulse-production.up.railway.app/actuator/prometheus |
 ---
 
 ## Table of Contents
@@ -577,12 +577,16 @@ Live URL: **https://`<your-service>`.up.railway.app**
 
 Railway builds the image from the root `Dockerfile` and only marks a deployment healthy when `/actuator/health` responds. The generous 300 s timeout covers slow Spring Boot cold starts.
 
-### 14.2 Step-by-step setup
 
-1. **Create a Railway project** at https://railway.app.
-2. **Add a PostgreSQL service** to the project (New → Database → PostgreSQL).
-3. **Add an empty service** for the app. Do *not* connect it to the GitHub repo; GitHub Actions deploys it through the Railway CLI.
-4. **Set the app service variables** (Variables tab):
+### 14.2 Step-by-step Setup
+
+1. **Create Railway Project:** Create a new project at [Railway](https://railway.app).
+
+2. **Add PostgreSQL:** Add a PostgreSQL database service named `Postgres`.
+
+3. **Create App Service:** Add a service named `PollPulse` and connect it to the GitHub repository `Sumaiya-Afrin-Eva/SoftwareProject_PollPulse`. Select the `main` branch.
+
+4. **Configure Environment Variables:** Add the following variables to the `PollPulse` service:
 
    | Variable | Value |
    |---|---|
@@ -591,26 +595,24 @@ Railway builds the image from the root `Dockerfile` and only marks a deployment 
    | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
    | `SPRING_PROFILES_ACTIVE` | `prod` |
    | `MONITOR_USER` | `monitor` |
-   | `MONITOR_PASSWORD` | a strong, unique password |
-   | `SEED_DEMO_USERS` | `true` for the **first deployment only** |
-   | `SEED_PASSWORD` | a strong password for the demo accounts |
+   | `MONITOR_PASSWORD` | A strong password |
+   | `SEED_DEMO_USERS` | `true` (first deployment only) |
+   | `SEED_PASSWORD` | A strong demo account password |
    | `JAVA_TOOL_OPTIONS` | `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k` |
 
-   `Postgres` must match the exact name of your database service. `DB_URL` must be a **JDBC** URL (not `postgres://`). Do **not** set `PORT`; Railway injects it and the app reads it (`server.port=${PORT:8080}`).
+   **Note:** Do not set `PORT` manually; Railway provides it automatically.
 
-5. **Generate a public domain**: app service → Settings → Networking → Generate Domain.
-6. **Create a project token**: project Settings → Tokens, for the **production** environment.
-7. **Add GitHub Actions secrets** (repository → Settings → Secrets and variables → Actions):
+5. **Generate Public Domain:** Go to **PollPulse → Settings → Networking → Generate Domain**.
 
-   | Secret | Value |
-   |---|---|
-   | `RAILWAY_TOKEN` | the production project token |
-   | `RAILWAY_PROJECT_ID` | the Railway project ID |
-   | `RAILWAY_SERVICE_ID` | the ID of the *app* service (not PostgreSQL) |
-   | `APP_URL` | the public domain, including `https://` |
+6. **Deploy:** Merge changes from `develop` into `main`. Railway automatically builds and deploys the application from GitHub.
 
-8. **Deploy**: merge `develop` into `main`. The *Deploy* workflow runs the tests, deploys with the Railway CLI and smoke-tests `/actuator/health`. You can also trigger it from the Actions tab (**Run workflow**).
-9. After the first successful start, set `SEED_DEMO_USERS=false` and remove or rotate `SEED_PASSWORD`.
+7. **Verify Deployment:** Check the application health endpoint:
+
+   `https://<your-railway-domain>/actuator/health`
+
+8. **Post-deployment:** After the first successful deployment, set `SEED_DEMO_USERS=false` and remove or rotate `SEED_PASSWORD`.
+
+**Note:** Railway's native GitHub integration handles deployment. No Railway CLI, project token, or GitHub Actions deployment secrets are required.
 
 ### 14.3 Manual deployment (optional, for testing)
 
@@ -751,3 +753,4 @@ Each member wrote code, tests and documentation for their own module. Individual
 ---
 
 *PollPulse, CSE 3220 Software Engineering Lab.*
+
