@@ -5,7 +5,6 @@
 Admins and commissioners create elections with positions, candidates apply and get approved, eligible voters cast one **anonymous** vote per position, and results stay hidden until the election is closed and published. Integrity is protected by role-based access control, BCrypt password hashing, one-time hashed ballot tokens, and hash-chained vote and audit logs.
 
 [![CI](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/ci.yml)
-[![Deploy](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/deploy.yml/badge.svg)](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/deploy.yml)
 
 | | |
 |---|---|
