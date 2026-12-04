@@ -610,8 +610,6 @@ Railway builds the image from the root `Dockerfile` and only marks a deployment 
 
    `https://<your-railway-domain>/actuator/health`
 
-8. **Post-deployment:** After the first successful deployment, set `SEED_DEMO_USERS=false` and remove or rotate `SEED_PASSWORD`.
-
 **Note:** Railway's native GitHub integration handles deployment. No Railway CLI, project token, or GitHub Actions deployment secrets are required.
 
 ### 14.3 Manual deployment (optional, for testing)
@@ -720,13 +718,11 @@ Required by the lab, kept in the Git history:
 
 | Member | Role | Modules | Also responsible for |
 |---|---|---|---|
-| Member 1 *(name, ID)* | Team Lead | Security and User | Repo setup, branch protection, Docker, CI/CD, Railway deployment, monitoring, global exception handler |
-| Member 2 *(name, ID)* | Developer | Election, Position, Candidate, Notification | State and Observer patterns, nomination workflow |
-| Member 3 *(name, ID)* | Developer | Voting, Tally, Audit | Chain of Responsibility, Strategy, Factory, Facade patterns, hash chain |
+| Member 1 *(Sumaiya Afrin Eva, 2207039)* | Team Lead | Security and User | Repo setup, branch protection, Readme, Docker, CI/CD, Railway deployment, monitoring, global exception handler |
+| Member 2 *(Md. Shomik Shahriar, 2207041)* | Developer | Election, Position, Candidate, Notification | State and Observer patterns, nomination workflow |
+| Member 3 *(Amdadul Haque, 2207059)* | Developer | Voting, Tally, Audit | Chain of Responsibility, Strategy, Factory, Facade patterns, hash chain |
 
 Each member wrote code, tests and documentation for their own module. Individual contributions are visible in the commit history, issues and pull requests.
-
-*(Replace the placeholders with real names and student IDs.)*
 
 ---
 
