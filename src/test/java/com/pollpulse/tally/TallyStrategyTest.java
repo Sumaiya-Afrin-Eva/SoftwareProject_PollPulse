@@ -22,8 +22,8 @@ class TallyStrategyTest {
                 tally(1L, "Alice", 6, 60.0));
 
         TallyResult result = strategy.tally(position(1), counts, 10);
-        
-        assertEquals(List.of(2L), result.winnerIds());
+
+        assertEquals(List.of(1L), result.winnerIds());
         assertEquals(List.of(1L, 2L), result.candidates().stream()
                 .map(CandidateTally::candidateId)
                 .toList());
