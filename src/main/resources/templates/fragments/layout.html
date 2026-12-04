@@ -1,49 +1,113 @@
 <!DOCTYPE html>
-<html lang="en"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<!--
-    Shared page pieces. Other modules reuse these fragment names, so keep them stable:
-    head(title), navbar and footer.
--->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(title)">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title th:text="${title} + ' | PollPulse'">PollPulse</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/auth.css}">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-    <script th:src="@{/js/api.js}" defer></script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title th:text="${title} + ' | PollPulse'">PollPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/auth.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/admin-users.css}">
+  <link rel="stylesheet" th:href="@{/css/voting.css}"><link rel="stylesheet" th:href="@{/css/role-dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/design-system.css}">
+  <script th:src="@{/js/api.js}" defer></script>
 </head>
 <body>
-
-<header th:fragment="navbar" class="app-header">
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <a class="brand" th:href="@{/elections}">PollPulse</a>
-    <nav class="app-nav" aria-label="Main">
-        <a th:href="@{/elections}">Elections</a>
-        <a th:href="@{/my-candidacies}">My candidacies</a>
-        <a th:href="@{/notifications}">
-            Notifications
-            <span class="nav-badge" data-unread-badge hidden>0</span>
-        </a>
-        <a th:href="@{/profile}">Profile</a>
-        <a sec:authorize="hasAnyRole('ADMIN', 'COMMISSIONER')" th:href="@{/admin/elections}">Manage elections</a>
-        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/audit}">Audit log</a>
-        <form class="nav-logout" th:action="@{/logout}" method="post">
-            <button class="button button-secondary button-small" type="submit">Log out</button>
-        </form>
-    </nav>
+<header th:fragment="navbar" class="app-header pp-sidebar">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="brand pp-brand" th:href="@{/dashboard}"><span class="pp-brand-mark">P</span><span>PollPulse<small>Campus election platform</small></span></a>
+  <div class="pp-nav-caption">WORKSPACE</div>
+  <nav class="app-nav pp-nav" aria-label="Main navigation">
+    <a th:href="@{/dashboard}" data-nav="/dashboard"><span class="pp-nav-icon">⌂</span><span>Overview</span></a>
+    <a th:href="@{/elections}" data-nav="/elections"><span class="pp-nav-icon">▤</span><span>Elections</span></a>
+    <a th:href="@{/my-candidacies}" sec:authorize="hasAnyRole('CANDIDATE','VOTER')" data-nav="/my-candidacies"><span class="pp-nav-icon">♙</span><span>My candidacies</span></a>
+    <a th:href="@{/notifications}" data-nav="/notifications"><span class="pp-nav-icon">◉</span><span>Notifications</span><span class="nav-badge" data-unread-badge hidden>0</span></a>
+    <div class="pp-nav-caption pp-admin-caption" sec:authorize="hasAnyRole('ADMIN','COMMISSIONER')">ADMINISTRATION</div>
+    <a th:href="@{/admin/elections}" sec:authorize="hasAnyRole('ADMIN','COMMISSIONER')" data-nav="/admin/elections"><span class="pp-nav-icon">▥</span><span>Election management</span></a>
+    <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')" data-nav="/admin/users"><span class="pp-nav-icon">♧</span><span>User management</span></a>
+    <a th:href="@{/admin/audit}" sec:authorize="hasRole('ADMIN')" data-nav="/admin/audit"><span class="pp-nav-icon">⌁</span><span>Audit trail</span></a>
+  </nav>
+  <div class="pp-sidebar-bottom">
+    <a class="pp-profile-link" th:href="@{/profile}" data-nav="/profile"><span class="pp-avatar">●</span><span>My profile<small>Account settings</small></span></a>
+    <form class="nav-logout" th:action="@{/logout}" method="post"><button class="pp-logout" type="submit"><span>↪</span> Sign out</button></form>
+  </div>
 </header>
+<div th:fragment="topbar" class="pp-topbar">
+  <button class="pp-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <div class="pp-crumb"><span>PollPulse</span><span>/</span><strong th:text="${pageTitle != null ? pageTitle : 'Workspace'}">Workspace</strong></div>
+  <div class="pp-top-actions"><a th:href="@{/dashboard}" class="pp-home-link">Workspace home</a><button type="button" class="pp-back" data-back-button>← Back</button></div>
 
-<footer th:fragment="footer" class="app-footer">
-    <p>PollPulse &middot; Campus election system</p>
-</footer>
+<script th:inline="none">
+  (() => {
+    const path = window.location.pathname;
 
-</body>
-</html>
+    const labels = [
+      ['/admin/users', 'User management'],
+      ['/admin/audit', 'Audit trail'],
+      ['/admin/elections', 'Election management'],
+      ['/admin/', 'Election administration'],
+      ['/my-candidacies', 'My candidacies'],
+      ['/notifications', 'Notifications'],
+      ['/profile', 'My profile'],
+      ['/elections', 'Elections'],
+      ['/dashboard', 'Overview']
+    ];
+
+    const label = labels.find(([prefix]) => path.startsWith(prefix));
+    const crumb = document.querySelector('.pp-crumb strong');
+
+    if (crumb && label) {
+      crumb.textContent = label[1];
+    }
+
+    document.querySelectorAll('.pp-nav a[data-nav]').forEach(link => {
+      const target = link.dataset.nav;
+      const active = path === target ||
+        (target !== '/dashboard' && path.startsWith(target + '/'));
+
+      if (active) link.setAttribute('aria-current', 'page');
+    });
+
+    const fallback = path.startsWith('/admin/users') ? '/dashboard'
+      : path.startsWith('/admin/audit') ? '/dashboard'
+      : path.startsWith('/admin/elections/') ? '/admin/elections'
+      : path.startsWith('/admin/') ? '/dashboard'
+      : path.startsWith('/elections/') ? '/elections'
+      : path.startsWith('/vote') ? '/elections'
+      : '/dashboard';
+
+    document.querySelector('[data-back-button]')?.addEventListener('click', () => {
+      try {
+        if (document.referrer &&
+            new URL(document.referrer).origin === location.origin) {
+          history.back();
+          return;
+        }
+      } catch (_) {}
+
+      location.assign(fallback);
+    });
+
+    const toggle = document.querySelector('.pp-mobile-toggle');
+    const sidebar = document.querySelector('.pp-sidebar');
+
+    toggle?.addEventListener('click', () => {
+      const open = sidebar.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', event => {
+      if (
+        window.innerWidth <= 700 &&
+        sidebar?.classList.contains('is-open') &&
+        !sidebar.contains(event.target) &&
+        !toggle?.contains(event.target)
+      ) {
+        sidebar.classList.remove('is-open');
+      }
+    });
+  })();
+</script>
+</div>
+<footer th:fragment="footer" class="app-footer"><p>PollPulse <span>·</span> Secure campus elections</p><p>Built for transparent participation</p></footer>
+</body></html>

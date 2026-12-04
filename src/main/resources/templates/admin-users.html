@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User management')}"></head>
+<body class="users-page">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="users-shell">
+
+
+    <main id="main-content" class="users-main">
+        <section class="users-heading">
+            <div>
+                <p class="users-kicker">PEOPLE &amp; ACCESS</p>
+                <h1>User management</h1>
+                <p class="users-intro">Review campus accounts, manage roles and control account access.</p>
+            </div>
+            <div class="heading-mark"><span>♙</span><div><strong>ADMIN CONSOLE</strong><small>Access management</small></div></div>
+        </section>
+
+        <section class="users-toolbar" aria-label="User filters">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="user-search" type="search" placeholder="Search name, email or department" autocomplete="off"></label>
+            <label class="filter-field"><span>Role</span><select id="role-filter">
+                <option value="">All roles</option>
+                <option value="ROLE_ADMIN">Admin</option>
+                <option value="ROLE_COMMISSIONER">Commissioner</option>
+                <option value="ROLE_CANDIDATE">Candidate</option>
+                <option value="ROLE_VOTER">Voter</option>
+            </select></label>
+            <label class="filter-field"><span>Sort by</span><select id="sort-filter">
+                <option value="id">Recently added</option><option value="name">Name</option><option value="email">Email</option><option value="department">Department</option><option value="batch">Batch</option>
+            </select></label>
+            <button id="refresh-users" class="refresh-button" type="button" aria-label="Refresh users" title="Refresh">↻</button>
+        </section>
+
+        <div class="directory-meta"><div><span class="live-indicator"></span><span id="result-count">Loading accounts…</span></div><span class="directory-hint">Select a user to view and manage their account</span></div>
+        <section class="directory" aria-label="User directory">
+            <div class="directory-scroll">
+                <table class="users-table">
+                    <thead><tr><th scope="col">USER</th><th scope="col">CAMPUS DETAILS</th><th scope="col">ASSIGNED ROLES</th><th scope="col">ACCOUNT STATUS</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody id="user-rows"><tr><td colspan="5" class="table-message">Loading users…</td></tr></tbody>
+                </table>
+            </div>
+            <div id="user-empty" class="user-empty" hidden>No users match the selected filters.</div>
+            <div class="directory-footer"><span id="page-info">—</span><div class="page-actions"><button id="prev-page" type="button" disabled>← Previous</button><button id="next-page" type="button" disabled>Next →</button></div></div>
+        </section>
+        <p class="users-footnote">Account and role changes are recorded through the secured administration API.</p>
+    </main>
+</div>
+
+<div id="user-drawer-backdrop" class="drawer-backdrop" hidden></div>
+<aside id="user-drawer" class="user-drawer" aria-labelledby="drawer-title" aria-modal="true" role="dialog" hidden>
+    <div class="drawer-topline"><span>ACCOUNT PROFILE</span><button id="close-drawer" class="drawer-close" type="button" aria-label="Close details">×</button></div>
+    <div class="drawer-person"><div id="drawer-avatar" class="person-avatar">U</div><div><h2 id="drawer-title">User details</h2><p id="drawer-email"></p></div></div>
+    <div class="drawer-section"><div class="section-heading"><h3>Personal information</h3><span>PROFILE</span></div>
+        <form id="profile-form" class="drawer-form">
+            <label>Full name<input id="detail-name" name="name" required minlength="2" maxlength="100"></label>
+            <label>Email address<input id="detail-email" name="email" type="email" required></label>
+            <div class="drawer-two"><label>Department<input id="detail-department" name="department" maxlength="100"></label><label>Batch<input id="detail-batch" name="batch" maxlength="100"></label></div>
+            <label>Hall / Residence<input id="detail-hall" name="hall" maxlength="100"></label>
+            <button class="drawer-primary" type="submit">Save profile changes</button>
+        </form>
+    </div>
+    <div class="drawer-section"><div class="section-heading"><h3>Roles &amp; permissions</h3><span>ACCESS</span></div>
+        <form id="roles-form" class="drawer-form">
+            <label class="role-option"><input type="checkbox" name="roles" value="ROLE_ADMIN"><span><strong>Administrator</strong><small>Manage users and system administration</small></span></label>
+            <label class="role-option"><input type="checkbox" name="roles" value="ROLE_COMMISSIONER"><span><strong>Commissioner</strong><small>Manage campus elections</small></span></label>
+            <label class="role-option"><input type="checkbox" name="roles" value="ROLE_CANDIDATE"><span><strong>Candidate</strong><small>Submit and manage candidacies</small></span></label>
+            <label class="role-option"><input type="checkbox" name="roles" value="ROLE_VOTER"><span><strong>Voter</strong><small>Participate in eligible elections</small></span></label>
+            <button class="drawer-primary" type="submit">Update assigned roles</button>
+        </form>
+    </div>
+    <div class="drawer-section status-section"><div><h3>Account access</h3><p id="account-status-copy">This account is active.</p></div><button id="toggle-enabled" class="status-toggle" type="button">Disable account</button></div>
+    <p class="drawer-note">You cannot disable your own administrator account or remove your own administrator role.</p>
+</aside>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/admin-users.js}" defer></script>
+</body>
+</html>

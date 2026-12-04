@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commissioner workspace | PollPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/role-dashboard.css}"><link rel="stylesheet" th:href="@{/css/style.css}"><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/design-system.css}">
+</head>
+<body class="rd-body">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<main class="rd-wrap">
+  <span class="rd-role">COMMISSIONER</span>
+  <p class="rd-eyebrow">POLL PULSE · PERSONAL WORKSPACE</p>
+  <h1>Commissioner workspace, <span th:text="${name}">User</span>.</h1>
+  <p class="rd-sub">Coordinate election operations and monitor election progress.</p>
+  <h2 class="rd-section">Your workspace</h2>
+  <section class="rd-grid" aria-label="Role-specific dashboard actions">
+        <a class="rd-card" th:href="@{/admin/elections}"><span class="rd-icon">▦</span><h2>Manage elections</h2><p>Create and manage elections, positions and election lifecycle.</p><span>Open section →</span></a>
+        <a class="rd-card" th:href="@{/elections}"><span class="rd-icon">◷</span><h2>Browse elections</h2><p>Review election schedules and public information.</p><span>Open section →</span></a>
+        <a class="rd-card" th:href="@{/notifications}"><span class="rd-icon">♧</span><h2>Notifications</h2><p>Stay updated about nominations and election activity.</p><span>Open section →</span></a>
+        <a class="rd-card" th:href="@{/profile}"><span class="rd-icon">⚙</span><h2>Profile settings</h2><p>View and update your account profile.</p><span>Open section →</span></a>
+  </section>
+  <p class="rd-note">Signed in as <strong th:text="${name}">User</strong>. Assigned roles: <strong th:text="${#strings.listJoin(roles, ' · ')}">COMMISSIONER</strong>. Available actions are also protected by server-side role authorization.</p>
+</main>
+</body>
+</html>
