@@ -54,13 +54,21 @@ public class SecurityConfig {
 
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(
-                                "/", "/login", "/register",
-                                "/api/auth/register", "/api/auth/csrf", "/api/auth/login",
-                                "/css/**", "/js/**", "/images/**")
-                        .permitAll()
-                        .requestMatchers("/api/**").authenticated()
-                        .anyRequest().authenticated())
+        .requestMatchers(
+                "/",
+                "/login",
+                "/register",
+                "/api/auth/register",
+                "/api/auth/csrf",
+                "/api/auth/login",
+                "/actuator/health",
+                "/actuator/prometheus",
+                "/css/**",
+                "/js/**",
+                "/images/**")
+        .permitAll()
+        .requestMatchers("/api/**").authenticated()
+        .anyRequest().authenticated())
                 .securityContext(securityContext ->
                         securityContext.securityContextRepository(securityContextRepository))
                 .exceptionHandling(exceptions -> exceptions
