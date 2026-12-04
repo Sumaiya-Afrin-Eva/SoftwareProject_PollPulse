@@ -6,6 +6,7 @@
 <!-- Page-specific stylesheet; the shared head fragment stays untouched. -->
 <link rel="stylesheet" th:href="@{/css/voting.css}">
 <header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: topbar}"></div>
 
 <main id="main-content" class="app-main results-page" th:attr="data-election-id=${electionId}">
     <p><a class="small" th:href="@{/elections/{id}(id=${electionId})}">&larr; Election details</a></p>
