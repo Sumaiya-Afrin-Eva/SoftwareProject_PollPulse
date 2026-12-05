@@ -5,7 +5,6 @@
 Admins and commissioners create elections with positions, candidates apply and get approved, eligible voters cast one **anonymous** vote per position, and results stay hidden until the election is closed and published. Integrity is protected by role-based access control, BCrypt password hashing, one-time hashed ballot tokens, and hash-chained vote and audit logs.
 
 [![CI](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/ci.yml)
-[![Deploy](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/deploy.yml/badge.svg)](https://github.com/Sumaiya-Afrin-Eva/SoftwareProject_PollPulse/actions/workflows/deploy.yml)
 
 | | |
 |---|---|
@@ -539,19 +538,6 @@ Trigger: `pull_request` to `develop` and `main` (and manual run).
 
 The job is named `build-and-test` and is a **required status check** in branch protection, so a red build blocks the merge.
 
-### Deploy pipeline: `deploy.yml`
-
-Trigger: `push` to `main` (and manual run).
-
-1. **verify** job: checkout, JDK 17, `mvn -B clean verify`
-2. **deploy** job (only if verify passes):
-   - checks that all required GitHub secrets exist
-   - installs the Railway CLI (pinned version `5.2.0`)
-   - runs `railway up` for the production environment
-   - smoke test: polls `<APP_URL>/actuator/health` until it returns HTTP 200 (30 attempts, 15 s apart)
-
-Secrets live only in GitHub Actions secrets and Railway variables, never in the repository.
-
 ---
 
 ## 14. Deployment on Railway
@@ -675,7 +661,7 @@ docker compose up --build
 
 Examples: `feat(auth): add BCrypt password encoder`, `test(election): add invalid state transition tests`, `fix(voting): reject expired ballot token`.
 
-**Pull request rules:** title follows the commit format; description says what changed, how it was tested and links the issue (`Closes #12`); small PRs (under ~400 changed lines); at least one teammate reviews; CI must be green; squash-and-merge into `develop`, regular merge commit from `develop` into `main`.
+**Pull request rules:** title follows the commit format; description says what changed, how it was tested and links the issue (`Closes #12`); small PRs (under ~400 changed lines); at least one teammate reviews; CI must be green; merge into `develop`, regular merge commit from `develop` into `main`.
 
 **Standard cycle:**
 
